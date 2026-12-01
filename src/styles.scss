@@ -427,6 +427,28 @@ button:active {
   text-transform: none;
 }
 
+.dato-calc.dato-bueno {
+  grid-column: 1 / -1;
+}
+
+.dato-calc.dato-bueno strong {
+  min-height: 52px;
+  background: var(--ok-fondo);
+  color: var(--ok);
+  font-size: 1.45rem;
+  font-weight: 750;
+}
+
+.dato-calc.dato-total strong {
+  background: #f7f3ea;
+  color: var(--suave);
+  font-weight: 650;
+}
+
+.hora-panel.descuadre .cifra-buenos {
+  color: var(--alerta);
+}
+
 .fichas .entrada {
   border: 1px solid var(--linea);
   background: white;
@@ -607,6 +629,12 @@ table.planilla {
   font-variant-numeric: tabular-nums;
   font-weight: 750;
   letter-spacing: -0.03em;
+}
+
+.cifra.cifra-buenos {
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--granja-oscura);
 }
 
 .ecuacion {
