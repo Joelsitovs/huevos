@@ -78,6 +78,8 @@ export interface ConteoHora {
 export interface CamaraCelda {
   cantidad: number | null;
   responsable: string;
+  /** Huevos sumados o restados en esta nave y hora para cuadrar el recuento. */
+  ajuste: number | null;
 }
 
 export interface CamaraHora {
@@ -194,7 +196,7 @@ export function diaVacio(fecha: string): DiaProduccion {
       horas: mapaHoras(() => ({
         responsableCamara: '',
         recuentoReal: null,
-        naves: mapaNaves(() => ({ cantidad: null, responsable: '' })),
+        naves: mapaNaves(() => ({ cantidad: null, responsable: '', ajuste: null })),
       })),
     },
   };
@@ -291,6 +293,7 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
           dia.camara.horas[hora].naves[id] = {
             cantidad: enteroONull(celdaData['cantidad']),
             responsable: textoCorto(celdaData['responsable'], 40),
+            ajuste: enteroONull(celdaData['ajuste'], true),
           };
         }
       }

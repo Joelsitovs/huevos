@@ -850,6 +850,17 @@ table.planilla {
   background: var(--aviso);
 }
 
+.ajustar-naves {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.6rem;
+}
+
+.ajustar-naves button {
+  min-height: 44px;
+  text-align: left;
+}
+
 .recuento-resumen ul {
   margin: 0.4rem 0 0;
   padding-left: 1.1rem;

@@ -12,8 +12,10 @@ import {
   leerDiaLocal,
   leerNombreLocal,
 } from './local';
+import { cruceCamara } from './calculos';
 import { mensajeError } from './mensaje-error';
 import {
+  NAVE_IDS,
   actualizadoDe,
   calcularConteo,
   diaVacio,
@@ -136,6 +138,46 @@ export class ProduccionService {
           horas: {
             ...dia.camara.horas,
             [hora]: { ...dia.camara.horas[hora], recuentoReal: valor },
+          },
+        },
+      };
+    });
+  }
+
+  /** Suma la diferencia que queda (recuento − total acumulado) al ajuste de esa nave. */
+  aplicarDesfase(naveId: NaveId, hora: Hora): void {
+    const diferencia = cruceCamara(this.dia(), hora).diferencia;
+    if (diferencia == null || diferencia === 0) return;
+    const actual = this.dia().camara.horas[hora].naves[naveId].ajuste ?? 0;
+    this.fijarAjusteNave(naveId, hora, actual + diferencia);
+  }
+
+  fijarAjusteNave(naveId: NaveId, hora: Hora, ajuste: number | null): void {
+    const valor = ajuste === 0 ? null : ajuste;
+    this.editarDia((dia) => {
+      const celda = dia.camara.horas[hora].naves[naveId];
+      if (celda.ajuste === valor) return dia;
+      return this.conCelda(dia, hora, naveId, { ...celda, ajuste: valor });
+    });
+  }
+
+  quitarAjustesHora(hora: Hora): void {
+    this.editarDia((dia) => {
+      const naves = { ...dia.camara.horas[hora].naves };
+      let cambio = false;
+      for (const id of NAVE_IDS) {
+        if (naves[id].ajuste != null) {
+          naves[id] = { ...naves[id], ajuste: null };
+          cambio = true;
+        }
+      }
+      if (!cambio) return dia;
+      return {
+        ...dia,
+        camara: {
+          horas: {
+            ...dia.camara.horas,
+            [hora]: { ...dia.camara.horas[hora], naves },
           },
         },
       };

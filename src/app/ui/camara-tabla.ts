@@ -30,6 +30,9 @@ export class CamaraTabla {
   readonly responsableCamara = output<{ hora: Hora; valor: string }>();
   readonly ajuste = output<number | null>();
   readonly recuento = output<{ hora: Hora; valor: number | null }>();
+  readonly aplicar = output<{ hora: Hora; naveId: NaveId }>();
+  readonly ajusteNave = output<{ hora: Hora; naveId: NaveId; valor: number | null }>();
+  readonly quitarAjustes = output<Hora>();
 
   protected readonly formatoNumero = formatoNumero;
   protected readonly textoRecuento = textoRecuento;
@@ -54,6 +57,12 @@ export class CamaraTabla {
 
   protected alResponsableCamara(hora: Hora, raw: string): void {
     this.responsableCamara.emit({ hora, valor: raw });
+  }
+
+  protected alAjusteNave(hora: Hora, naveId: NaveId, raw: string): void {
+    const valor = parseAjuste(raw);
+    if (valor === undefined) return;
+    this.ajusteNave.emit({ hora, naveId, valor });
   }
 
   protected alRecuento(hora: Hora, raw: string): void {
