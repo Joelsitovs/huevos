@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { cruceCamara, filasCamara, totalCamara } from '../core/calculos';
-import { ecuacionAjuste, formatoNumero, textoRecuento } from '../core/formato';
+import { cruceCamara, filasCamara, totalCamara, type CruceNave } from '../core/calculos';
+import { ecuacionAjuste, formatoConSigno, formatoNumero, textoRecuento } from '../core/formato';
 import {
   parseAjuste,
   parseConteo,
@@ -35,6 +35,7 @@ export class CamaraTabla {
   readonly quitarAjustes = output<Hora>();
 
   protected readonly formatoNumero = formatoNumero;
+  protected readonly formatoConSigno = formatoConSigno;
   protected readonly textoRecuento = textoRecuento;
   protected readonly ecuacionAjuste = ecuacionAjuste;
   protected readonly bajar = bajarEnTabla;
@@ -83,5 +84,41 @@ export class CamaraTabla {
 
   protected nombreNave(id: string): string {
     return this.naves().find((nave) => nave.id === id)?.nombre ?? id;
+  }
+
+  protected estadoRecuento(diferencia: number | null): 'vacio' | 'ok' | 'sobra' | 'falta' {
+    if (diferencia == null) return 'vacio';
+    if (diferencia === 0) return 'ok';
+    return diferencia > 0 ? 'sobra' : 'falta';
+  }
+
+  protected textoPastilla(diferencia: number | null): string {
+    const estado = this.estadoRecuento(diferencia);
+    if (estado === 'vacio') return 'Sin recuento';
+    if (estado === 'ok') return 'Cuadra';
+    if (estado === 'sobra') return 'Sobran';
+    return 'Faltan';
+  }
+
+  protected textoDiferenciaCorta(diferencia: number | null): string {
+    if (diferencia == null) return '—';
+    if (diferencia === 0) return 'Cuadra';
+    return formatoConSigno(diferencia);
+  }
+
+  protected naveAlerta(nave: CruceNave): boolean {
+    return (
+      (nave.diferencia != null && nave.diferencia !== 0) ||
+      (nave.diferenciaHora != null && nave.diferenciaHora !== 0) ||
+      (nave.descuadreInterno != null && nave.descuadreInterno !== 0)
+    );
+  }
+
+  protected etiquetaNave(nave: CruceNave): string {
+    if (nave.diferencia != null && nave.diferencia !== 0) return formatoConSigno(nave.diferencia);
+    if (nave.diferenciaHora != null && nave.diferenciaHora !== 0) return formatoConSigno(nave.diferenciaHora);
+    if (nave.descuadreInterno != null && nave.descuadreInterno !== 0) return 'Revisar';
+    if (nave.diferencia == null) return 'Sin datos';
+    return 'OK';
   }
 }

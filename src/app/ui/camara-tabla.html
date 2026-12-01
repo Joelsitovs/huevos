@@ -40,118 +40,137 @@
         </label>
       </section>
     }
-    <section class="recuento" aria-label="Recuento de cámara a esta hora">
-      <h3>Recuento de cámara a esta hora</h3>
-      <p class="nota">
-        Es lo que hay físicamente en la cámara ahora, no el cierre del día. Se compara con el total
-        acumulado de las 4 naves desde las 6:00 hasta las {{ fila.hora }}. En cada nave, el
-        acumulado se compara con su subtotal y la hora se compara solo con esa hora.
-      </p>
-      <label>
-        Huevos que hay ahora en cámara
-        <input
-          appValor
-          class="entrada"
-          [appValor]="fila.recuentoReal"
-          [appSeleccionar]="true"
-          inputmode="numeric"
-          autocomplete="off"
-          [attr.aria-label]="'Recuento de cámara ' + fila.hora"
-          (appValorChange)="alRecuento(fila.hora, $event)"
-        />
-      </label>
-      <p class="resumen-linea">
-        Las naves llevan <strong>{{ formatoNumero(cruce().esperado) }}</strong> hasta las
-        {{ fila.hora }}.
-      </p>
-      <p class="estado-recuento" [attr.data-estado]="cruce().diferencia">
-        {{ textoRecuento(cruce().diferencia) }}
-      </p>
-      @if (cruce().diferencia != null && cruce().diferencia !== 0) {
-        <p class="nota">Asigna este {{ textoRecuento(cruce().diferencia) }} a una nave:</p>
-        <div class="ajustar-naves">
-          @for (nave of naves(); track nave.id) {
-            <button type="button" (click)="aplicar.emit({ hora: fila.hora, naveId: nave.id })">
-              Ajustar {{ textoRecuento(cruce().diferencia) }} en {{ nave.nombre }}
-            </button>
-          }
+    <section
+      class="recuento"
+      aria-label="Recuento de cámara a esta hora"
+      [attr.data-estado]="estadoRecuento(cruce().diferencia)"
+    >
+      <header class="recuento-cabecera">
+        <div>
+          <p class="eyebrow">{{ fila.hora }}</p>
+          <h3>Recuento de cámara</h3>
         </div>
-      }
-      <h4>Dónde mirar el desfase</h4>
-      @for (nave of cruce().naves; track nave.id) {
-        <article
-          class="nave-cruce"
-          [class.alerta]="(nave.diferencia != null && nave.diferencia !== 0) || (nave.diferenciaHora != null && nave.diferenciaHora !== 0) || (nave.descuadreInterno != null && nave.descuadreInterno !== 0)"
-          [class.coincide]="nave.coincideConRecuento"
-        >
-          <p class="nombre-nave">{{ nombreNave(nave.id) }}</p>
-          <p>
-            Acumulado hasta las {{ fila.hora }}: añadidos {{ textoCantidad(nave.anadidos) || '—' }} ·
-            buenos {{ textoCantidad(nave.buenos) || '—' }} · cámara
-            {{ textoCantidad(nave.cantidad) || '—' }} ·
-            @if (nave.diferencia == null) {
-              sin huevos desde las 6:00
-            } @else if (nave.diferencia === 0) {
-              <span class="ok">cuadran</span>
-            } @else {
-              <span class="badge">{{ textoRecuento(nave.diferencia) }}</span>
-            }
-          </p>
-          <p>
-            Esta hora: añadidos {{ textoCantidad(nave.anadidosHora) || '—' }} · buenos
-            {{ textoCantidad(nave.buenosHora) || '—' }} · cámara
-            {{ textoCantidad(nave.cantidadHora) || '—' }} ·
-            @if (nave.diferenciaHora == null) {
-              no entraron huevos
-            } @else if (nave.diferenciaHora === 0) {
-              <span class="ok">cuadran</span>
-            } @else {
-              <span class="badge">{{ textoRecuento(nave.diferenciaHora) }}</span>
-            }
-          </p>
-          <p>
-            Categorías de esta hora:
-            @if (nave.descuadreInterno == null) {
-              sin datos
-            } @else if (nave.descuadreInterno === 0) {
-              <span class="ok">cuadra</span>
-            } @else {
-              <span class="badge">{{ textoRecuento(nave.descuadreInterno) }}</span>
-            }
-          </p>
-          @if (nave.coincideConRecuento) {
-            <p class="nota">Esta diferencia coincide con el desfase del recuento.</p>
-          }
+        <p class="pastilla" [attr.data-estado]="estadoRecuento(cruce().diferencia)" aria-live="polite">
+          {{ textoPastilla(cruce().diferencia) }}
+        </p>
+      </header>
+
+      <div class="kpis">
+        <article class="kpi">
+          <span>Esperado</span>
+          <strong>{{ formatoNumero(cruce().esperado) }}</strong>
+          <small>4 naves</small>
+        </article>
+        <article class="kpi kpi-contado">
           <label>
-            Ajuste de esta nave
+            Contado
             <input
               appValor
-              class="entrada"
-              [appValor]="fila.naves[nave.id].ajuste || null"
+              class="entrada entrada-recuento"
+              [appValor]="fila.recuentoReal"
               [appSeleccionar]="true"
-              inputmode="text"
+              inputmode="numeric"
               autocomplete="off"
-              [attr.aria-label]="'Ajuste ' + fila.hora + ' ' + nombreNave(nave.id)"
-              (appValorChange)="alAjusteNave(fila.hora, nave.id, $event)"
+              [attr.aria-label]="'Recuento de cámara ' + fila.hora"
+              (appValorChange)="alRecuento(fila.hora, $event)"
             />
           </label>
-          @if (fila.naves[nave.id].ajuste) {
-            <button type="button" class="enlace" (click)="ajusteNave.emit({ hora: fila.hora, naveId: nave.id, valor: null })">
-              Quitar ajuste
-            </button>
-          }
+          <small>en cámara</small>
         </article>
+        <article class="kpi" [attr.data-estado]="estadoRecuento(cruce().diferencia)">
+          <span>Diferencia</span>
+          <strong>{{ textoDiferenciaCorta(cruce().diferencia) }}</strong>
+          <small>vs esperado</small>
+        </article>
+      </div>
+
+      @if (cruce().desfaseFisico) {
+        <p class="aviso-fisico">Las hojas cuadran. La diferencia está en el recuento.</p>
       }
+
+      <div class="naves-cruce">
+        @for (nave of cruce().naves; track nave.id) {
+          <article class="tarjeta-cruce" [class.alerta]="naveAlerta(nave)" [class.coincide]="nave.coincideConRecuento">
+            <header>
+              <h4>{{ nombreNave(nave.id) }}</h4>
+              <span class="mini-estado">{{ etiquetaNave(nave) }}</span>
+            </header>
+            <p class="par-nums">
+              <span>{{ nave.buenos == null ? '—' : formatoNumero(nave.buenos) }}</span>
+              <span class="flecha-par" aria-hidden="true">→</span>
+              <span>{{ nave.cantidad == null ? '—' : formatoNumero(nave.cantidad) }}</span>
+            </p>
+            <p class="par-leyenda">
+              <span>Acumulado</span>
+              <span></span>
+              <span>Cámara</span>
+            </p>
+            @if (nave.diferenciaHora != null && nave.diferenciaHora !== 0) {
+              <p class="linea-extra">Esta hora {{ formatoConSigno(nave.diferenciaHora) }}</p>
+            }
+            @if (nave.descuadreInterno != null && nave.descuadreInterno !== 0) {
+              <p class="linea-extra">Categorías {{ textoRecuento(nave.descuadreInterno) }}</p>
+            }
+            @if (nave.coincideConRecuento) {
+              <p class="linea-extra">Coincide con el recuento</p>
+            }
+            @if (cruce().diferencia != null && cruce().diferencia !== 0) {
+              <button
+                type="button"
+                class="btn-ajustar"
+                [attr.aria-label]="'Ajustar ' + textoDiferenciaCorta(cruce().diferencia) + ' en ' + nombreNave(nave.id)"
+                (click)="aplicar.emit({ hora: fila.hora, naveId: nave.id })"
+              >
+                Ajustar {{ textoDiferenciaCorta(cruce().diferencia) }}
+              </button>
+            }
+            @if (fila.naves[nave.id].ajuste) {
+              <button
+                type="button"
+                class="enlace"
+                (click)="ajusteNave.emit({ hora: fila.hora, naveId: nave.id, valor: null })"
+              >
+                Quitar {{ formatoConSigno(fila.naves[nave.id].ajuste) }}
+              </button>
+            }
+            <details class="detalle-nave">
+              <summary>Ajuste manual</summary>
+              <p class="linea-extra">
+                Esta hora: añadidos {{ textoCantidad(nave.anadidosHora) || '—' }}, buenos
+                {{ textoCantidad(nave.buenosHora) || '—' }}, cámara
+                {{ textoCantidad(nave.cantidadHora) || '—' }}
+              </p>
+              <p class="linea-extra">
+                Categorías:
+                @if (nave.descuadreInterno == null) {
+                  sin datos
+                } @else if (nave.descuadreInterno === 0) {
+                  cuadra
+                } @else {
+                  {{ textoRecuento(nave.descuadreInterno) }}
+                }
+              </p>
+              <label class="ajuste-manual">
+                Ajuste
+                <input
+                  appValor
+                  class="entrada"
+                  [appValor]="fila.naves[nave.id].ajuste || null"
+                  [appSeleccionar]="true"
+                  inputmode="text"
+                  autocomplete="off"
+                  [attr.aria-label]="'Ajuste ' + fila.hora + ' ' + nombreNave(nave.id)"
+                  (appValorChange)="alAjusteNave(fila.hora, nave.id, $event)"
+                />
+              </label>
+            </details>
+          </article>
+        }
+      </div>
       @if (cruce().naves.some((nave) => nave.id && fila.naves[nave.id].ajuste)) {
-        <button type="button" class="enlace" (click)="quitarAjustes.emit(fila.hora)">
+        <button type="button" class="enlace deshacer" (click)="quitarAjustes.emit(fila.hora)">
           Deshacer ajustes de esta hora
         </button>
-      }
-      @if (cruce().desfaseFisico) {
-        <p class="aviso-fisico">
-          Las cuatro naves cuadran entre su hoja y la cámara. La diferencia está en el recuento
-          físico o hay huevos sin apuntar.
-        </p>
       }
     </section>
     <label class="campo ancho-campo">
