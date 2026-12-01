@@ -72,6 +72,39 @@
     </div>
   </details>
 
+  @if (vista() !== 'resumen') {
+    <div class="reloj no-imprimir">
+      <button type="button" class="flecha" (click)="moverHora(-1)" [disabled]="esPrimera()">
+        Anterior
+      </button>
+      <label class="hora-actual">
+        Hora
+        <select #horaSelect (change)="fijarHora($event)">
+          @for (opcion of horas; track opcion) {
+            <option [value]="opcion">{{ opcion }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="flecha" (click)="moverHora(1)" [disabled]="esUltima()">
+        Siguiente
+      </button>
+    </div>
+    <div class="horas-grid no-imprimir" role="tablist" aria-label="Horas del día">
+      @for (opcion of horas; track opcion) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="hora() === opcion"
+          [class.activa]="hora() === opcion"
+          [class.con-datos]="horasConDatos().has(opcion)"
+          (click)="hora.set(opcion)"
+        >
+          {{ opcion.slice(0, 2) }}
+        </button>
+      }
+    </div>
+  }
+
   <nav class="tabs no-imprimir" aria-label="Secciones">
     @for (nave of svc.naves(); track nave.id) {
       <button
@@ -113,6 +146,7 @@
           [fechaTexto]="fechaTexto()"
           [horaCierre]="svc.dia().horaCierre"
           [horas]="svc.dia().naves[nave.id].horas"
+          [hora]="hora()"
           (cambio)="svc.actualizarConteo(nave.id, $event.hora, $event.campo, $event.valor)"
         />
       </section>
@@ -122,6 +156,7 @@
         [dia]="svc.dia()"
         [naves]="svc.naves()"
         [fechaTexto]="fechaTexto()"
+        [hora]="hora()"
         (cantidad)="svc.actualizarCantidad($event.naveId, $event.hora, $event.valor)"
         (responsable)="svc.actualizarResponsableNave($event.naveId, $event.hora, $event.valor)"
         (responsableCamara)="svc.actualizarResponsableCamara($event.hora, $event.valor)"

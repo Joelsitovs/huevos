@@ -23,6 +23,7 @@ export class CamaraTabla {
   readonly dia = input.required<DiaProduccion>();
   readonly naves = input.required<NaveConfig[]>();
   readonly fechaTexto = input.required<string>();
+  readonly hora = input<Hora>('06:00');
 
   readonly cantidad = output<{ hora: Hora; naveId: NaveId; valor: number | null }>();
   readonly responsable = output<{ hora: Hora; naveId: NaveId; valor: string }>();
@@ -33,6 +34,9 @@ export class CamaraTabla {
   protected readonly ecuacionAjuste = ecuacionAjuste;
   protected readonly bajar = bajarEnTabla;
   protected readonly filas = computed(() => filasCamara(this.dia()));
+  protected readonly fila = computed(
+    () => this.filas().find((item) => item.hora === this.hora()) ?? this.filas()[0],
+  );
   protected readonly total = computed(() => totalCamara(this.dia()));
 
   protected alCantidad(hora: Hora, naveId: NaveId, raw: string): void {

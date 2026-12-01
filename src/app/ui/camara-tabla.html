@@ -1,4 +1,4 @@
-<header class="seccion-cabecera">
+<header class="seccion-cabecera pantalla">
   <div>
     <p class="eyebrow">Desinfección</p>
     <h2>Control de huevos para desinfectar</h2>
@@ -6,71 +6,63 @@
   </div>
 </header>
 
-<p class="leyenda">
-  Cantid es lo recogido en esa hora. El subtotal acumula desde las 6:00. TOTALES suma los cuatro
-  subtotales de la hora.
-</p>
-
-<div class="fichas">
-  @for (fila of filas(); track fila.hora) {
-    <article class="ficha">
-      <div class="ficha-top">
-        <h3>{{ fila.hora }}</h3>
-        <p class="calculado" [class.cero]="fila.totales === 0">
-          TOTALES {{ formatoNumero(fila.totales) }}
-        </p>
+@if (fila(); as fila) {
+  <article class="hora-panel pantalla">
+    <div class="resultado-hora">
+      <div>
+        <p class="eyebrow">{{ fila.hora }}</p>
+        <p class="cifra">{{ formatoNumero(fila.totales) }}</p>
+        <p class="nota">TOTALES de la cámara</p>
       </div>
-      @for (nave of naves(); track nave.id) {
-        <div class="nave-en-hora">
-          <p class="nombre-nave">{{ nave.nombre }}</p>
-          <label>
-            Cantid
-            <input
-              appValor
-              class="entrada"
-              [appValor]="fila.naves[nave.id].cantidad"
-              [appSeleccionar]="true"
-              inputmode="numeric"
-              autocomplete="off"
-              [attr.aria-label]="fila.hora + ' cantidad ' + nave.nombre"
-              (appValorChange)="alCantidad(fila.hora, nave.id, $event)"
-            />
-          </label>
-          <p class="sub">
-            Subtotal
-            <strong [class.cero]="fila.naves[nave.id].subtotal === 0">{{
-              formatoNumero(fila.naves[nave.id].subtotal)
-            }}</strong>
-          </p>
-          <label class="ancho">
-            Responsable
-            <input
-              appValor
-              class="entrada entrada-texto"
-              [appValor]="fila.naves[nave.id].responsable"
-              maxlength="40"
-              autocomplete="off"
-              [attr.aria-label]="fila.hora + ' responsable ' + nave.nombre"
-              (appValorChange)="alResponsable(fila.hora, nave.id, $event)"
-            />
-          </label>
-        </div>
-      }
-      <label class="ancho">
-        Respons. cámara
-        <input
-          appValor
-          class="entrada entrada-texto"
-          [appValor]="fila.responsableCamara"
-          maxlength="40"
-          autocomplete="off"
-          [attr.aria-label]="fila.hora + ' responsable de cámara'"
-          (appValorChange)="alResponsableCamara(fila.hora, $event)"
-        />
-      </label>
-    </article>
-  }
-</div>
+    </div>
+    @for (nave of naves(); track nave.id) {
+      <section class="nave-mini">
+        <h3>{{ nave.nombre }}</h3>
+        <label>
+          Cantidad
+          <input
+            appValor
+            class="entrada"
+            [appValor]="fila.naves[nave.id].cantidad"
+            [appSeleccionar]="true"
+            inputmode="numeric"
+            autocomplete="off"
+            [attr.aria-label]="fila.hora + ' cantidad ' + nave.nombre"
+            (appValorChange)="alCantidad(fila.hora, nave.id, $event)"
+          />
+        </label>
+        <p class="dato-calc">
+          <span>Subtotal</span>
+          <strong>{{ formatoNumero(fila.naves[nave.id].subtotal) }}</strong>
+        </p>
+        <label class="ancho">
+          Responsable
+          <input
+            appValor
+            class="entrada entrada-texto"
+            [appValor]="fila.naves[nave.id].responsable"
+            maxlength="40"
+            autocomplete="off"
+            [attr.aria-label]="fila.hora + ' responsable ' + nave.nombre"
+            (appValorChange)="alResponsable(fila.hora, nave.id, $event)"
+          />
+        </label>
+      </section>
+    }
+    <label class="campo ancho-campo">
+      Responsable de cámara
+      <input
+        appValor
+        class="entrada entrada-texto"
+        [appValor]="fila.responsableCamara"
+        maxlength="40"
+        autocomplete="off"
+        [attr.aria-label]="fila.hora + ' responsable de cámara'"
+        (appValorChange)="alResponsableCamara(fila.hora, $event)"
+      />
+    </label>
+  </article>
+}
 
 <div class="tabla-scroll solo-ancho">
   <table class="planilla planilla-camara">

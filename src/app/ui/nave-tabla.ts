@@ -31,6 +31,7 @@ export class NaveTabla {
   readonly nombre = input.required<string>();
   readonly fechaTexto = input.required<string>();
   readonly horaCierre = input.required<Hora>();
+  readonly hora = input<Hora>('06:00');
   readonly horas = input.required<Record<Hora, ConteoHora>>();
   readonly cambio = output<CambioConteo>();
 
@@ -42,6 +43,9 @@ export class NaveTabla {
   protected readonly estadoCuadre = estadoCuadre;
   protected readonly bajar = bajarEnTabla;
   protected readonly vista = computed(() => vistaNave(this.horas(), this.horaCierre()));
+  protected readonly fila = computed(
+    () => this.vista().filas.find((item) => item.hora === this.hora()) ?? this.vista().filas[0],
+  );
 
   protected esCalculado(clave: CampoConteo): boolean {
     return clave === 'totales' || clave === 'buenos';
