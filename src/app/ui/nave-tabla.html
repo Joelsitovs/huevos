@@ -49,18 +49,61 @@
   </article>
 }
 
-<p class="resumen-linea pantalla">
-  Hasta {{ horaCierre() }}:
-  <strong>{{ formatoNumero(vista().hastaCierre.buenos) }} buenos</strong>
-  ({{ formatoPorcentaje(vista().hastaCierre.buenos, vista().hastaCierre.totales) }}) ·
-  {{ formatoNumero(vista().hastaCierre.totales) }} totales
-</p>
-<p class="resumen-linea pantalla">
-  Día: <strong>{{ formatoNumero(vista().dia.buenos) }} buenos</strong>
-  ({{ formatoPorcentaje(vista().dia.buenos, vista().dia.totales) }}) ·
-  {{ formatoNumero(vista().dia.totales) }} totales · suelo
-  {{ formatoNumero(vista().dia.suelo) }}
-</p>
+<section class="resumen-nave pantalla" aria-label="Resumen acumulado de la nave">
+  <div class="alcance" role="tablist" aria-label="Alcance del resumen">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="alcance() === 'cierre'"
+      [class.activa]="alcance() === 'cierre'"
+      (click)="alcance.set('cierre')"
+    >
+      Hasta {{ horaCierre() }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="alcance() === 'dia'"
+      [class.activa]="alcance() === 'dia'"
+      (click)="alcance.set('dia')"
+    >
+      Día completo
+    </button>
+  </div>
+  <div class="resumen-hero">
+    <div>
+      <p class="eyebrow">Huevos buenos</p>
+      <p class="cifra">{{ formatoNumero(sumas().buenos) }}</p>
+      <p class="nota">Totales {{ formatoNumero(sumas().totales) }}</p>
+    </div>
+    <div class="porcentaje">
+      <p class="pastilla" [attr.data-estado]="estadoBuenos(sumas())">
+        {{ formatoPorcentaje(sumas().buenos, sumas().totales) }}
+      </p>
+      <div
+        class="barra"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="anchoBarra(sumas().buenos, sumas().totales)"
+        [attr.aria-label]="'Porcentaje de huevos buenos'"
+      >
+        <span [style.width.%]="anchoBarra(sumas().buenos, sumas().totales)"></span>
+      </div>
+    </div>
+  </div>
+  <div class="chips">
+    @for (cat of categorias; track cat.clave) {
+      <article class="chip" [class.chip-bueno]="cat.clave === 'buenos'" [class.chip-total]="cat.clave === 'totales'">
+        <span>{{ cat.etiqueta }}</span>
+        <strong>{{ formatoNumero(sumas()[cat.clave]) }}</strong>
+        @if (cat.porcentaje) {
+          <small>{{ formatoPorcentaje(sumas()[cat.clave], sumas().totales) }}</small>
+        }
+      </article>
+    }
+  </div>
+</section>
 
 <div class="tabla-scroll solo-ancho">
   <table class="planilla">

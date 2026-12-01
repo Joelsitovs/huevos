@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
-import { estadoCuadre, vistaNave } from '../core/calculos';
+import { estadoCuadre, vistaNave, type SumasConteo } from '../core/calculos';
 import { formatoNumero, formatoPorcentaje, textoDescuadre } from '../core/formato';
 import {
   CAMPOS_CONTEO,
@@ -42,7 +42,21 @@ export class NaveTabla {
   protected readonly textoDescuadre = textoDescuadre;
   protected readonly estadoCuadre = estadoCuadre;
   protected readonly bajar = bajarEnTabla;
+  protected readonly alcance = signal<'cierre' | 'dia'>('cierre');
   protected readonly vista = computed(() => vistaNave(this.horas(), this.horaCierre()));
+  protected readonly sumas = computed(() =>
+    this.alcance() === 'cierre' ? this.vista().hastaCierre : this.vista().dia,
+  );
+  protected readonly categorias: Array<{ clave: CampoConteo; etiqueta: string; porcentaje: boolean }> = [
+    { clave: 'buenos', etiqueta: 'Buenos', porcentaje: true },
+    { clave: 'suelo', etiqueta: 'Suelo', porcentaje: true },
+    { clave: 'rotos', etiqueta: 'Rotos', porcentaje: true },
+    { clave: 'sucios', etiqueta: 'Sucios', porcentaje: true },
+    { clave: 'chicos', etiqueta: 'Chicos', porcentaje: true },
+    { clave: 'grandes', etiqueta: 'Grandes', porcentaje: true },
+    { clave: 'deformados', etiqueta: 'Deformados', porcentaje: true },
+    { clave: 'totales', etiqueta: 'Totales', porcentaje: false },
+  ];
   protected readonly fila = computed(
     () => this.vista().filas.find((item) => item.hora === this.hora()) ?? this.vista().filas[0],
   );
@@ -59,5 +73,15 @@ export class NaveTabla {
 
   protected textoCelda(valor: number | null): string {
     return valor == null ? '' : formatoNumero(valor);
+  }
+
+  protected anchoBarra(parte: number, total: number): number {
+    if (total <= 0 || parte <= 0) return 0;
+    return Math.min(100, (parte / total) * 100);
+  }
+
+  protected estadoBuenos(sumas: SumasConteo): 'vacio' | 'ok' | 'falta' {
+    if (sumas.totales <= 0) return 'vacio';
+    return sumas.buenos < 0 ? 'falta' : 'ok';
   }
 }

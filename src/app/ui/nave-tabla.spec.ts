@@ -24,8 +24,14 @@ describe('NaveTabla', () => {
     expect(texto).toContain('Huevos añadidos');
     expect(cifra.textContent?.trim()).toBe('-10');
     expect(texto).toContain('Huevos buenos · totales 20');
-    expect(texto).toContain('Hasta 18:00: -10 buenos');
-    expect(texto.indexOf('-10 buenos')).toBeLessThan(texto.indexOf('20 totales'));
+    expect(texto).toContain('Hasta 18:00');
+    expect(texto).toContain('Día completo');
+    expect(texto).toContain('Rotos');
+    expect(texto).toContain('Sucios');
+    expect(texto).toContain('Chicos');
+    expect(texto).toContain('Grandes');
+    expect(texto).toContain('Deformados');
+    expect(fixture.nativeElement.querySelector('.resumen-nave .cifra')?.textContent?.trim()).toBe('-10');
   });
 
   it('destaca los huevos buenos de la hora por encima de los totales', async () => {
@@ -47,8 +53,38 @@ describe('NaveTabla', () => {
 
     expect(cifra.textContent?.trim()).toBe('5');
     expect(texto).toContain('Huevos buenos · totales 6');
-    expect(texto).toContain('Hasta 18:00: 5 buenos');
-    expect(texto).toContain('6 totales');
+    expect(texto).toContain('83,3 %');
+    expect(texto).toContain('16,7 %');
     expect(fixture.nativeElement.querySelector('.dato-bueno')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.resumen-nave .cifra')?.textContent?.trim()).toBe('5');
+  });
+
+  it('el día completo suma también las 19:00', async () => {
+    await TestBed.configureTestingModule({ imports: [NaveTabla] }).compileComponents();
+    const fixture = TestBed.createComponent(NaveTabla);
+    const horas = horasConteoVacias();
+    horas['06:00'] = { ...conteoVacio(), anadidos: 100 };
+    horas['19:00'] = { ...conteoVacio(), anadidos: 10, rotos: 4, sucios: 1 };
+    fixture.componentRef.setInput('naveId', 'nave3');
+    fixture.componentRef.setInput('nombre', 'Nave 3');
+    fixture.componentRef.setInput('fechaTexto', '1 de diciembre de 2026');
+    fixture.componentRef.setInput('horaCierre', '18:00');
+    fixture.componentRef.setInput('horas', horas);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.resumen-nave .cifra')?.textContent?.trim()).toBe('100');
+
+    const dia = [...fixture.nativeElement.querySelectorAll('.alcance button')].find((boton) =>
+      (boton as HTMLButtonElement).textContent?.includes('Día completo'),
+    ) as HTMLButtonElement;
+    dia.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const texto = (fixture.nativeElement.textContent as string).replace(/\s+/g, ' ');
+    expect(fixture.nativeElement.querySelector('.resumen-nave .cifra')?.textContent?.trim()).toBe('105');
+    expect(texto).toContain('110');
+    expect(texto).toContain('3,6 %');
   });
 });
