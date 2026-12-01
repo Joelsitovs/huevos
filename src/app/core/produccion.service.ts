@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import type { FirebaseApp } from 'firebase/app';
 import type { Firestore } from 'firebase/firestore';
 
@@ -31,9 +31,16 @@ const FECHA_INICIAL = hoyISO();
 
 type ModuloFirestore = typeof import('firebase/firestore');
 
+/** Las pruebas lo ponen en false para no abrir sesión ni red. */
+export const CONECTAR_FIREBASE = new InjectionToken<boolean>('CONECTAR_FIREBASE', {
+  providedIn: 'root',
+  factory: () => true,
+});
+
 @Injectable({ providedIn: 'root' })
 export class ProduccionService {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly conectarFirebase = inject(CONECTAR_FIREBASE);
 
   readonly configIncompleta = !firebaseConfigValida();
   readonly fecha = signal(FECHA_INICIAL);
@@ -188,7 +195,7 @@ export class ProduccionService {
   }
 
   private async conectar(): Promise<void> {
-    if (!firebaseConfigValida()) {
+    if (!this.conectarFirebase || !firebaseConfigValida()) {
       this.estado.set('local');
       return;
     }

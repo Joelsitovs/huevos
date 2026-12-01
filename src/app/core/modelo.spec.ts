@@ -1,4 +1,5 @@
 import { firebaseConfigValida } from './firebase-config';
+import { mensajeError } from './mensaje-error';
 import { environment } from '../../environments/environment';
 import { hoyISO, normalizarDia, normalizarNaves, parseAjuste, parseConteo } from './modelo';
 
@@ -51,9 +52,25 @@ describe('normalizar', () => {
 });
 
 describe('firebase', () => {
-  it('no da por válida la configuración de ejemplo', () => {
-    expect(firebaseConfigValida(environment.firebase)).toBe(false);
+  it('usa la app web de huevios-af440', () => {
     expect(environment.firebase.projectId).toBe('huevios-af440');
+    expect(environment.firebase.appId).toBe('1:352276254888:web:c278d8b831b08c1301b29d');
+    expect(firebaseConfigValida(environment.firebase)).toBe(true);
+  });
+
+  it('rechaza marcadores de posición', () => {
+    expect(
+      firebaseConfigValida({
+        ...environment.firebase,
+        apiKey: 'TU_API_KEY',
+        appId: 'TU_APP_ID',
+        messagingSenderId: 'TU_SENDER_ID',
+      }),
+    ).toBe(false);
+  });
+
+  it('explica cómo activar Authentication si el proyecto aún no lo tiene', () => {
+    expect(mensajeError({ code: 'auth/configuration-not-found' })).toContain('Anónimo');
   });
 
   it('acepta una clave real del mismo proyecto', () => {
