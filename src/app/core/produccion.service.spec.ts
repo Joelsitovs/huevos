@@ -41,8 +41,13 @@ describe('ProduccionService', () => {
     svc.aplicarDesfase('nave1', '06:00');
     expect(filasCamara(svc.dia())[0]?.diferenciaRecuento).toBe(0);
     expect(svc.dia().camara.horas['06:00'].naves.nave1.ajuste).toBe(5);
+    expect(svc.dia().naves.nave1.horas['06:00'].anadidos).toBe(205);
+    expect(filasCamara(svc.dia())[0]?.naves.nave1.buenos).toBe(205);
+    expect(filasCamara(svc.dia())[0]?.naves.nave1.cantidad).toBe(205);
 
     svc.fijarAjusteNave('nave1', '06:00', null);
+    expect(svc.dia().naves.nave1.horas['06:00'].anadidos).toBe(200);
+    expect(filasCamara(svc.dia())[0]?.naves.nave1.cantidad).toBe(200);
     expect(filasCamara(svc.dia())[0]?.diferenciaRecuento).toBe(5);
   });
 });

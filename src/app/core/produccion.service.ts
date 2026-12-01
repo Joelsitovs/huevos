@@ -144,7 +144,7 @@ export class ProduccionService {
     });
   }
 
-  /** Suma la diferencia que queda (recuento − total acumulado) al ajuste de esa nave. */
+  /** Suma la diferencia a los huevos añadidos de esa nave, para que buenos y cámara sigan iguales. */
   aplicarDesfase(naveId: NaveId, hora: Hora): void {
     const diferencia = cruceCamara(this.dia(), hora).diferencia;
     if (diferencia == null || diferencia === 0) return;
@@ -154,34 +154,60 @@ export class ProduccionService {
 
   fijarAjusteNave(naveId: NaveId, hora: Hora, ajuste: number | null): void {
     const valor = ajuste === 0 ? null : ajuste;
-    this.editarDia((dia) => {
-      const celda = dia.camara.horas[hora].naves[naveId];
-      if (celda.ajuste === valor) return dia;
-      return this.conCelda(dia, hora, naveId, { ...celda, ajuste: valor });
-    });
+    this.editarDia((dia) => this.conAjusteEnNave(dia, naveId, hora, valor));
   }
 
   quitarAjustesHora(hora: Hora): void {
     this.editarDia((dia) => {
-      const naves = { ...dia.camara.horas[hora].naves };
-      let cambio = false;
+      let siguiente = dia;
       for (const id of NAVE_IDS) {
-        if (naves[id].ajuste != null) {
-          naves[id] = { ...naves[id], ajuste: null };
-          cambio = true;
+        if (siguiente.camara.horas[hora].naves[id].ajuste != null) {
+          siguiente = this.conAjusteEnNave(siguiente, id, hora, null);
         }
       }
-      if (!cambio) return dia;
-      return {
-        ...dia,
-        camara: {
+      return siguiente;
+    });
+  }
+
+  private conAjusteEnNave(
+    dia: DiaProduccion,
+    naveId: NaveId,
+    hora: Hora,
+    ajuste: number | null,
+  ): DiaProduccion {
+    const celda = dia.camara.horas[hora].naves[naveId];
+    const anterior = celda.ajuste ?? 0;
+    const nuevo = ajuste ?? 0;
+    const delta = nuevo - anterior;
+    if (delta === 0 && celda.ajuste === ajuste) return dia;
+    const conteo = dia.naves[naveId].horas[hora];
+    const anadidos = (conteo.anadidos ?? 0) + delta;
+    const siguiente = calcularConteo({ ...conteo, anadidos });
+    const cantidad = siguiente.buenos == null ? null : Math.max(0, siguiente.buenos);
+    return {
+      ...dia,
+      naves: {
+        ...dia.naves,
+        [naveId]: {
           horas: {
-            ...dia.camara.horas,
-            [hora]: { ...dia.camara.horas[hora], naves },
+            ...dia.naves[naveId].horas,
+            [hora]: siguiente,
           },
         },
-      };
-    });
+      },
+      camara: {
+        horas: {
+          ...dia.camara.horas,
+          [hora]: {
+            ...dia.camara.horas[hora],
+            naves: {
+              ...dia.camara.horas[hora].naves,
+              [naveId]: { ...celda, cantidad, ajuste },
+            },
+          },
+        },
+      },
+    };
   }
 
   setAjuste(valor: number | null): void {

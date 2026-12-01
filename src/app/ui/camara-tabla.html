@@ -19,11 +19,11 @@
       <section class="nave-mini">
         <h3>{{ nave.nombre }}</h3>
         <p class="dato-calc">
-          <span>Cantidad</span>
+          <span>Esta hora (huevos buenos)</span>
           <strong>{{ textoCantidad(fila.naves[nave.id].cantidad) || '—' }}</strong>
         </p>
         <p class="dato-calc">
-          <span>Subtotal</span>
+          <span>Subtotal acumulado</span>
           <strong>{{ formatoNumero(fila.naves[nave.id].subtotal) }}</strong>
         </p>
         <label class="ancho">
@@ -44,7 +44,8 @@
       <h3>Recuento de cámara a esta hora</h3>
       <p class="nota">
         Es lo que hay físicamente en la cámara ahora, no el cierre del día. Se compara con el total
-        acumulado de las 4 naves hasta las {{ fila.hora }}.
+        acumulado de las 4 naves desde las 6:00 hasta las {{ fila.hora }}. En cada nave, el
+        acumulado se compara con su subtotal y la hora se compara solo con esa hora.
       </p>
       <label>
         Huevos que hay ahora en cámara
@@ -80,23 +81,36 @@
       @for (nave of cruce().naves; track nave.id) {
         <article
           class="nave-cruce"
-          [class.alerta]="(nave.diferencia != null && nave.diferencia !== 0) || (nave.descuadreInterno != null && nave.descuadreInterno !== 0)"
+          [class.alerta]="(nave.diferencia != null && nave.diferencia !== 0) || (nave.diferenciaHora != null && nave.diferenciaHora !== 0) || (nave.descuadreInterno != null && nave.descuadreInterno !== 0)"
           [class.coincide]="nave.coincideConRecuento"
         >
           <p class="nombre-nave">{{ nombreNave(nave.id) }}</p>
           <p>
-            Buenos {{ textoCantidad(nave.buenos) || '—' }} · Cámara
+            Acumulado hasta las {{ fila.hora }}: añadidos {{ textoCantidad(nave.anadidos) || '—' }} ·
+            buenos {{ textoCantidad(nave.buenos) || '—' }} · cámara
             {{ textoCantidad(nave.cantidad) || '—' }} ·
             @if (nave.diferencia == null) {
-              sin datos
+              sin huevos desde las 6:00
             } @else if (nave.diferencia === 0) {
-              <span class="ok">hoja y cámara cuadran</span>
+              <span class="ok">cuadran</span>
             } @else {
               <span class="badge">{{ textoRecuento(nave.diferencia) }}</span>
             }
           </p>
           <p>
-            Categorías:
+            Esta hora: añadidos {{ textoCantidad(nave.anadidosHora) || '—' }} · buenos
+            {{ textoCantidad(nave.buenosHora) || '—' }} · cámara
+            {{ textoCantidad(nave.cantidadHora) || '—' }} ·
+            @if (nave.diferenciaHora == null) {
+              no entraron huevos
+            } @else if (nave.diferenciaHora === 0) {
+              <span class="ok">cuadran</span>
+            } @else {
+              <span class="badge">{{ textoRecuento(nave.diferenciaHora) }}</span>
+            }
+          </p>
+          <p>
+            Categorías de esta hora:
             @if (nave.descuadreInterno == null) {
               sin datos
             } @else if (nave.descuadreInterno === 0) {
