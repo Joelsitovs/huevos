@@ -8,6 +8,7 @@ import {
   formatoPorcentaje,
   textoDescuadre,
   textoDiferenciaCamara,
+  textoRecuento,
 } from '../core/formato';
 import { CAMPOS_CONTEO, type NaveConfig } from '../core/modelo';
 
@@ -28,6 +29,7 @@ export class ResumenDiaVista {
   protected readonly formatoConSigno = formatoConSigno;
   protected readonly textoDescuadre = textoDescuadre;
   protected readonly textoDiferenciaCamara = textoDiferenciaCamara;
+  protected readonly textoRecuento = textoRecuento;
   protected readonly ecuacionAjuste = ecuacionAjuste;
   protected readonly estadoCuadre = estadoCuadre;
 }

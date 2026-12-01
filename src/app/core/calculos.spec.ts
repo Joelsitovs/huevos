@@ -1,4 +1,4 @@
-import { filasCamara, resumenDia, totalCamara, vistaNave } from './calculos';
+import { cruceCamara, filasCamara, resumenDia, totalCamara, vistaNave } from './calculos';
 import { ecuacionAjuste, formatoPorcentaje, textoDescuadre } from './formato';
 import { conteoVacio, diaVacio, horasConteoVacias, type Hora, type NaveId } from './modelo';
 
@@ -41,6 +41,28 @@ describe('cámara', () => {
     expect(total.bruto).toBe(6475);
     expect(total.total).toBe(6535);
     expect(ecuacionAjuste(total.bruto, total.ajuste)).toBe('6475 + 60 = 6535');
+  });
+
+  it('compara el recuento físico con lo esperado y señala la nave que coincide', () => {
+    const dia = diaDeCamara({
+      '06:00': { nave1: 100, nave2: 100, nave3: 100, nave5: 100 },
+    });
+    dia.camara.horas['06:00'].recuentoReal = 405;
+    dia.camara.horas['06:00'].naves.nave1.cantidad = 95;
+
+    const cruce = cruceCamara(dia, '06:00');
+
+    expect(cruce.esperado).toBe(400);
+    expect(cruce.diferencia).toBe(5);
+    expect(cruce.naves.find((nave) => nave.id === 'nave1')?.diferencia).toBe(-5);
+    expect(cruce.naves.find((nave) => nave.id === 'nave1')?.descuadreInterno).toBe(0);
+    expect(cruce.desfaseFisico).toBe(false);
+
+    dia.camara.horas['06:00'].naves.nave1.cantidad = 100;
+    const fisico = cruceCamara(dia, '06:00');
+    expect(fisico.naves.every((nave) => nave.diferencia === 0)).toBe(true);
+    expect(fisico.desfaseFisico).toBe(true);
+    expect(fisico.acumuladoDiferencia).toBe(5);
   });
 });
 

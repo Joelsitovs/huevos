@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { filasCamara, totalCamara } from '../core/calculos';
-import { ecuacionAjuste, formatoNumero } from '../core/formato';
+import { cruceCamara, filasCamara, totalCamara } from '../core/calculos';
+import { ecuacionAjuste, formatoNumero, textoRecuento } from '../core/formato';
 import {
   parseAjuste,
   parseConteo,
@@ -29,8 +29,10 @@ export class CamaraTabla {
   readonly responsable = output<{ hora: Hora; naveId: NaveId; valor: string }>();
   readonly responsableCamara = output<{ hora: Hora; valor: string }>();
   readonly ajuste = output<number | null>();
+  readonly recuento = output<{ hora: Hora; valor: number | null }>();
 
   protected readonly formatoNumero = formatoNumero;
+  protected readonly textoRecuento = textoRecuento;
   protected readonly ecuacionAjuste = ecuacionAjuste;
   protected readonly bajar = bajarEnTabla;
   protected readonly filas = computed(() => filasCamara(this.dia()));
@@ -38,6 +40,7 @@ export class CamaraTabla {
     () => this.filas().find((item) => item.hora === this.hora()) ?? this.filas()[0],
   );
   protected readonly total = computed(() => totalCamara(this.dia()));
+  protected readonly cruce = computed(() => cruceCamara(this.dia(), this.hora()));
 
   protected alCantidad(hora: Hora, naveId: NaveId, raw: string): void {
     const valor = parseConteo(raw);
@@ -53,6 +56,12 @@ export class CamaraTabla {
     this.responsableCamara.emit({ hora, valor: raw });
   }
 
+  protected alRecuento(hora: Hora, raw: string): void {
+    const valor = parseConteo(raw);
+    if (valor === undefined) return;
+    this.recuento.emit({ hora, valor });
+  }
+
   protected alAjuste(raw: string): void {
     const valor = parseAjuste(raw);
     if (valor === undefined) return;
@@ -61,5 +70,9 @@ export class CamaraTabla {
 
   protected textoCantidad(valor: number | null): string {
     return valor == null ? '' : formatoNumero(valor);
+  }
+
+  protected nombreNave(id: string): string {
+    return this.naves().find((nave) => nave.id === id)?.nombre ?? id;
   }
 }

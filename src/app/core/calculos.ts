@@ -55,7 +55,35 @@ export interface FilaCamara {
   hora: Hora;
   naves: Record<NaveId, CeldaCamaraVista>;
   totales: number;
+  esperado: number;
+  recuentoReal: number | null;
+  diferenciaRecuento: number | null;
   responsableCamara: string;
+}
+
+export interface CruceNave {
+  id: NaveId;
+  buenos: number | null;
+  cantidad: number | null;
+  /** Cantidad guardada en cámara menos los huevos buenos de la hoja. */
+  diferencia: number | null;
+  /** Buenos + rotos + sucios + chicos + grandes + deformados − totales. */
+  descuadreInterno: number | null;
+  coincideConRecuento: boolean;
+}
+
+export interface CruceHora {
+  hora: Hora;
+  esperado: number;
+  recuento: number | null;
+  diferencia: number | null;
+  naves: CruceNave[];
+  acumuladoEsperado: number;
+  acumuladoContado: number;
+  acumuladoDiferencia: number | null;
+  horasContadas: number;
+  /** Las naves cuadran y el desfase está en el recuento físico. */
+  desfaseFisico: boolean;
 }
 
 export interface TotalCamara {
@@ -76,6 +104,20 @@ export interface ResumenDia {
   porNave: Record<NaveId, ResumenNave>;
   camara: TotalCamara;
   diferenciaCamaraBuenos: number;
+  recuento: ResumenRecuento;
+}
+
+export interface ResumenRecuento {
+  esperado: number;
+  contado: number;
+  diferencia: number | null;
+  horasContadas: number;
+  horas: Array<{
+    hora: Hora;
+    esperado: number;
+    contado: number | null;
+    diferencia: number | null;
+  }>;
 }
 
 const CAMPOS: CampoConteo[] = [
@@ -144,13 +186,82 @@ export function filasCamara(dia: DiaProduccion): FilaCamara[] {
       };
     }
     const totales = NAVE_IDS.reduce((suma, id) => suma + naves[id].subtotal, 0);
+    const esperado = NAVE_IDS.reduce((suma, id) => suma + (naves[id].cantidad ?? 0), 0);
+    const recuentoReal = origen.recuentoReal;
     return {
       hora,
       naves,
       totales,
+      esperado,
+      recuentoReal,
+      diferenciaRecuento: recuentoReal == null ? null : recuentoReal - esperado,
       responsableCamara: origen.responsableCamara,
     };
   });
+}
+
+export function cruceCamara(dia: DiaProduccion, hora: Hora): CruceHora {
+  const filas = filasCamara(dia);
+  const indice = HORAS.indexOf(hora);
+  const hasta = filas.slice(0, indice + 1);
+  const actual = hasta[hasta.length - 1];
+  const horasContadas = hasta.filter((fila) => fila.recuentoReal != null);
+  const acumuladoEsperado = hasta.reduce((suma, fila) => suma + fila.esperado, 0);
+  const acumuladoContado = horasContadas.reduce((suma, fila) => suma + (fila.recuentoReal ?? 0), 0);
+  const esperadoContado = horasContadas.reduce((suma, fila) => suma + fila.esperado, 0);
+  const naves = NAVE_IDS.map((id) => cruceNave(dia, hora, id, actual?.diferenciaRecuento ?? null));
+  const algunaNave = naves.some(
+    (nave) => (nave.diferencia != null && nave.diferencia !== 0) || (nave.descuadreInterno != null && nave.descuadreInterno !== 0),
+  );
+  return {
+    hora,
+    esperado: actual?.esperado ?? 0,
+    recuento: actual?.recuentoReal ?? null,
+    diferencia: actual?.diferenciaRecuento ?? null,
+    naves,
+    acumuladoEsperado,
+    acumuladoContado,
+    acumuladoDiferencia: horasContadas.length === 0 ? null : acumuladoContado - esperadoContado,
+    horasContadas: horasContadas.length,
+    desfaseFisico: actual?.diferenciaRecuento != null && actual.diferenciaRecuento !== 0 && !algunaNave,
+  };
+}
+
+function cruceNave(
+  dia: DiaProduccion,
+  hora: Hora,
+  id: NaveId,
+  diferenciaRecuento: number | null,
+): CruceNave {
+  const conteo = calcularConteo(dia.naves[id].horas[hora]);
+  const derivada = cantidadCamara(dia, id, hora);
+  const guardada = dia.camara.horas[hora].naves[id].cantidad;
+  const cantidad = guardada ?? derivada;
+  const hay = conteo.buenos != null || cantidad != null;
+  const diferencia = hay ? (cantidad ?? 0) - (conteo.buenos ?? 0) : null;
+  const descuadreInterno =
+    conteo.totales == null
+      ? null
+      : (conteo.buenos ?? 0) +
+        (conteo.rotos ?? 0) +
+        (conteo.sucios ?? 0) +
+        (conteo.chicos ?? 0) +
+        (conteo.grandes ?? 0) +
+        (conteo.deformados ?? 0) -
+        conteo.totales;
+  return {
+    id,
+    buenos: conteo.buenos,
+    cantidad,
+    diferencia,
+    descuadreInterno,
+    coincideConRecuento:
+      diferenciaRecuento != null &&
+      diferenciaRecuento !== 0 &&
+      diferencia != null &&
+      diferencia !== 0 &&
+      Math.abs(diferencia) === Math.abs(diferenciaRecuento),
+  };
 }
 
 export function totalCamara(dia: DiaProduccion): TotalCamara {
@@ -182,6 +293,27 @@ export function resumenDia(dia: DiaProduccion): ResumenDia {
     dia: diaCompleto,
     camara,
     diferenciaCamaraBuenos: camara.total - diaCompleto.buenos,
+    recuento: resumenRecuento(dia),
+  };
+}
+
+export function resumenRecuento(dia: DiaProduccion): ResumenRecuento {
+  const filas = filasCamara(dia);
+  const horas = filas.map((fila) => ({
+    hora: fila.hora,
+    esperado: fila.esperado,
+    contado: fila.recuentoReal,
+    diferencia: fila.diferenciaRecuento,
+  }));
+  const conRecuento = horas.filter((fila) => fila.contado != null);
+  const contado = conRecuento.reduce((suma, fila) => suma + (fila.contado ?? 0), 0);
+  const esperadoContado = conRecuento.reduce((suma, fila) => suma + fila.esperado, 0);
+  return {
+    esperado: filas.reduce((suma, fila) => suma + fila.esperado, 0),
+    contado,
+    diferencia: conRecuento.length === 0 ? null : contado - esperadoContado,
+    horasContadas: conRecuento.length,
+    horas,
   };
 }
 

@@ -32,6 +32,30 @@
   </article>
 </section>
 
+<section class="recuento-resumen" aria-label="Recuento real de cámara">
+  <h3>Recuento real de cámara</h3>
+  @if (resumen().recuento.diferencia == null) {
+    <p class="nota">Todavía no hay huevos contados en la cámara.</p>
+  } @else {
+    <p class="cifra">{{ textoRecuento(resumen().recuento.diferencia) }}</p>
+    <p class="nota">
+      Contados {{ formatoNumero(resumen().recuento.contado) }} frente a
+      {{ formatoNumero(resumen().recuento.esperado) }} esperados en las
+      {{ resumen().recuento.horasContadas }} horas con recuento.
+    </p>
+    <ul>
+      @for (hora of resumen().recuento.horas; track hora.hora) {
+        @if (hora.contado != null && hora.diferencia !== 0) {
+          <li>
+            {{ hora.hora }}: contados {{ formatoNumero(hora.contado ?? 0) }}, esperados
+            {{ formatoNumero(hora.esperado) }} · {{ textoRecuento(hora.diferencia) }}
+          </li>
+        }
+      }
+    </ul>
+  }
+</section>
+
 <h3 class="bloque-titulo">Totales por categoría</h3>
 <div class="tabla-scroll">
   <table class="planilla planilla-corta">

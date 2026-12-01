@@ -19,6 +19,14 @@ export function formatoConSigno(valor: number): string {
   return formatoNumero(0);
 }
 
+/** Diferencia del recuento físico menos lo esperado. Positivo: sobran. */
+export function textoRecuento(diferencia: number | null): string {
+  if (diferencia == null) return 'Sin recuento';
+  if (diferencia === 0) return 'Cuadra';
+  if (diferencia > 0) return `Sobran +${formatoNumero(diferencia)}`;
+  return `Faltan ${formatoNumero(diferencia)}`;
+}
+
 export function textoDescuadre(diferencia: number): string {
   if (diferencia === 0) return 'Cuadra';
   return `Superan el total por ${formatoNumero(Math.abs(diferencia))}`;
