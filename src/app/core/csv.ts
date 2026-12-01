@@ -86,16 +86,20 @@ export function construirCsv(dia: DiaProduccion, naves: NaveConfig[]): string {
   if (resumen.camara.tieneAjuste) {
     lineas.push(linea(['Ecuación', ecuacionAjuste(resumen.camara.bruto, resumen.camara.ajuste)]));
   }
-  lineas.push('', 'Recuento real de cámara', linea(['Hora', 'Esperado', 'Contado', 'Diferencia']));
+  lineas.push(
+    '',
+    'Recuento de cámara a cada hora',
+    linea(['Hora', 'Total naves hasta la hora', 'Huevos en cámara', 'Diferencia']),
+  );
   for (const hora of resumen.recuento.horas) {
     if (hora.contado == null && hora.esperado === 0) continue;
     lineas.push(linea([hora.hora, hora.esperado, hora.contado, hora.diferencia]));
   }
   lineas.push(
     linea([
-      'Acumulado con recuento',
+      'Último recuento',
       resumen.recuento.esperado,
-      resumen.recuento.contado,
+      resumen.recuento.horasContadas ? resumen.recuento.contado : '',
       resumen.recuento.diferencia,
     ]),
   );

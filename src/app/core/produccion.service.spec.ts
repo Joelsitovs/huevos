@@ -27,4 +27,22 @@ describe('ProduccionService', () => {
     expect(localStorage.getItem(claveDia('2026-11-29'))).toContain('"cantidad":124');
     expect(svc.estado()).toBe('local');
   });
+
+  it('aplica el desfase del recuento a una nave y se puede deshacer', () => {
+    const svc = TestBed.inject(ProduccionService);
+    svc.setFecha('2026-11-29');
+    svc.actualizarConteo('nave1', '06:00', 'anadidos', 200);
+    svc.actualizarConteo('nave2', '06:00', 'anadidos', 200);
+    svc.actualizarConteo('nave3', '06:00', 'anadidos', 200);
+    svc.actualizarConteo('nave5', '06:00', 'anadidos', 200);
+    svc.setRecuentoReal('06:00', 805);
+
+    expect(filasCamara(svc.dia())[0]?.diferenciaRecuento).toBe(5);
+    svc.aplicarDesfase('nave1', '06:00');
+    expect(filasCamara(svc.dia())[0]?.diferenciaRecuento).toBe(0);
+    expect(svc.dia().camara.horas['06:00'].naves.nave1.ajuste).toBe(5);
+
+    svc.fijarAjusteNave('nave1', '06:00', null);
+    expect(filasCamara(svc.dia())[0]?.diferenciaRecuento).toBe(5);
+  });
 });

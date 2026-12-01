@@ -62,7 +62,40 @@ describe('cámara', () => {
     const fisico = cruceCamara(dia, '06:00');
     expect(fisico.naves.every((nave) => nave.diferencia === 0)).toBe(true);
     expect(fisico.desfaseFisico).toBe(true);
-    expect(fisico.acumuladoDiferencia).toBe(5);
+  });
+
+  it('compara el recuento con el total acumulado de las naves, no con la hora sola', () => {
+    const dia = diaDeCamara({
+      '06:00': { nave1: 200, nave2: 200, nave3: 200, nave5: 200 },
+      '08:00': { nave1: 50 },
+    });
+    dia.camara.horas['08:00'].recuentoReal = 855;
+    dia.camara.horas['08:00'].naves.nave1.ajuste = 5;
+
+    const sinAjuste = cruceCamara(
+      {
+        ...dia,
+        camara: {
+          horas: {
+            ...dia.camara.horas,
+            '08:00': {
+              ...dia.camara.horas['08:00'],
+              naves: {
+                ...dia.camara.horas['08:00'].naves,
+                nave1: { ...dia.camara.horas['08:00'].naves.nave1, ajuste: null },
+              },
+            },
+          },
+        },
+      },
+      '08:00',
+    );
+    expect(sinAjuste.esperado).toBe(850);
+    expect(sinAjuste.diferencia).toBe(5);
+
+    const conAjuste = cruceCamara(dia, '08:00');
+    expect(conAjuste.esperado).toBe(855);
+    expect(conAjuste.diferencia).toBe(0);
   });
 });
 

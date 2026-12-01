@@ -39,15 +39,14 @@
   } @else {
     <p class="cifra">{{ textoRecuento(resumen().recuento.diferencia) }}</p>
     <p class="nota">
-      Contados {{ formatoNumero(resumen().recuento.contado) }} frente a
-      {{ formatoNumero(resumen().recuento.esperado) }} esperados en las
-      {{ resumen().recuento.horasContadas }} horas con recuento.
+      En el último recuento hay {{ formatoNumero(resumen().recuento.contado) }} huevos en cámara y
+      las naves llevan {{ formatoNumero(resumen().recuento.esperado) }}.
     </p>
     <ul>
       @for (hora of resumen().recuento.horas; track hora.hora) {
-        @if (hora.contado != null && hora.diferencia !== 0) {
+        @if (hora.contado != null) {
           <li>
-            {{ hora.hora }}: contados {{ formatoNumero(hora.contado ?? 0) }}, esperados
+            {{ hora.hora }}: en cámara {{ formatoNumero(hora.contado ?? 0) }}, naves
             {{ formatoNumero(hora.esperado) }} · {{ textoRecuento(hora.diferencia) }}
           </li>
         }
