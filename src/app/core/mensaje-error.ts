@@ -1,7 +1,7 @@
 export function mensajeError(error: unknown): string {
   const codigo = codigoError(error);
-  if (codigo === 'auth/operation-not-allowed') {
-    return 'La autenticación anónima no está activada. En la consola de Firebase abra Authentication y habilite el proveedor Anónimo.';
+  if (codigo === 'auth/operation-not-allowed' || codigo === 'auth/configuration-not-found') {
+    return 'Firebase Authentication todavía no está listo. En la consola abra Authentication, pulse Comenzar si hace falta, y habilite el proveedor Anónimo.';
   }
   if (codigo === 'auth/admin-restricted-operation' || codigo === 'auth/unauthorized-domain') {
     return 'Este dominio no puede iniciar sesión. Revise Authentication → Configuración → Dominios autorizados.';

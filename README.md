@@ -16,20 +16,13 @@ npm start
 
 La app queda en `http://localhost:4200`.
 
-Si todavía no pegó la configuración de Firebase, verá un aviso arriba y la planilla se guarda en el navegador (no se pierde al recargar). No hace falta la clave para revisar la pantalla ni exportar el CSV.
+La configuración web de `huevios-af440` ya está en `src/environments/environment.ts` y en `environment.production.ts`. Si en la consola rota la clave, sustituya esos valores en los dos archivos. Mientras `apiKey` sea un marcador `TU_…`, la app no llama a Firebase y guarda la planilla solo en el navegador.
 
 ## Configuración de Firebase
 
 1. En la [consola](https://console.firebase.google.com/) abra el proyecto `huevios-af440`.
-2. Cree la app web si aún no existe (Configuración del proyecto → Tus apps).
-3. Copie el objeto de configuración en los dos archivos:
-   - `src/environments/environment.ts`
-   - `src/environments/environment.production.ts`
-4. Sustituya `TU_API_KEY`, `TU_SENDER_ID` y `TU_APP_ID`. El `projectId` debe seguir siendo `huevios-af440`.
-5. Active **Authentication → Anónimo**. Las reglas solo dejan pasar a un usuario autenticado; la app inicia esa sesión sola, sin formulario.
-6. Cree la base de Cloud Firestore (modo de producción, región cercana a la granja) si el proyecto todavía no tiene una. El despliegue de reglas sustituye las reglas temporales de la consola.
-
-Mientras la clave sea el marcador `TU_…`, la app no llama a Firebase y no se cae.
+2. Active **Authentication → Anónimo**. Las reglas solo dejan pasar a un usuario autenticado; la app inicia esa sesión sola, sin formulario.
+3. Cree la base de Cloud Firestore (modo de producción, región cercana a la granja) si el proyecto todavía no tiene una. El despliegue de reglas sustituye las reglas temporales de la consola.
 
 ## Qué se guarda
 

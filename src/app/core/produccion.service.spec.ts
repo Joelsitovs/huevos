@@ -2,11 +2,14 @@ import { TestBed } from '@angular/core/testing';
 
 import { filasCamara } from './calculos';
 import { claveDia } from './local';
-import { ProduccionService } from './produccion.service';
+import { CONECTAR_FIREBASE, ProduccionService } from './produccion.service';
 
 describe('ProduccionService', () => {
   beforeEach(() => {
     localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CONECTAR_FIREBASE, useValue: false }],
+    });
   });
 
   it('guarda la planilla del día en el dispositivo', () => {
