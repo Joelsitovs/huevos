@@ -18,6 +18,7 @@ export function construirCsv(dia: DiaProduccion, naves: NaveConfig[]): string {
   const filas = filasCamara(dia);
   const lineas: string[] = [
     linea(['Fecha', dia.fecha]),
+    linea(['Nombre', dia.nombre]),
     linea(['Hora de cierre', dia.horaCierre]),
     linea(['Ajuste cámara', dia.ajuste]),
     '',

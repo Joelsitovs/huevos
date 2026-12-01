@@ -4,7 +4,14 @@ import type { Firestore } from 'firebase/firestore';
 
 import { environment } from '../../environments/environment';
 import { firebaseConfigValida } from './firebase-config';
-import { guardarConfigLocal, guardarDiaLocal, leerConfigLocal, leerDiaLocal } from './local';
+import {
+  guardarConfigLocal,
+  guardarDiaLocal,
+  guardarNombreLocal,
+  leerConfigLocal,
+  leerDiaLocal,
+  leerNombreLocal,
+} from './local';
 import { mensajeError } from './mensaje-error';
 import {
   actualizadoDe,
@@ -50,6 +57,7 @@ export class ProduccionService {
   readonly estado = signal<EstadoSync>(this.configIncompleta ? 'local' : 'conectando');
   readonly detalleError = signal('');
   readonly avisoAuth = signal('');
+  readonly nombre = signal(leerNombreLocal());
 
   readonly estadoTexto = computed(() => {
     switch (this.estado()) {
@@ -124,6 +132,21 @@ export class ProduccionService {
     this.editarDia((dia) => ({ ...dia, ajuste: valor }));
   }
 
+  fijarNombre(nombre: string): void {
+    const limpio = nombre.trim().slice(0, 40);
+    if (!limpio) return;
+    const yaHabiaDatos = this.dia().actualizadoEn !== '';
+    this.nombre.set(limpio);
+    guardarNombreLocal(limpio);
+    this.dia.update((dia) => ({ ...dia, nombre: limpio }));
+    if (yaHabiaDatos) this.marcarDia();
+  }
+
+  olvidarNombre(): void {
+    this.nombre.set('');
+    guardarNombreLocal('');
+  }
+
   actualizarConteo(naveId: NaveId, hora: Hora, campo: CampoConteo, valor: number | null): void {
     this.editarDia((dia) => {
       const actual = dia.naves[naveId].horas[hora];
@@ -153,8 +176,19 @@ export class ProduccionService {
   actualizarCantidad(naveId: NaveId, hora: Hora, valor: number | null): void {
     this.editarDia((dia) => {
       const actual = dia.camara.horas[hora].naves[naveId];
-      if (actual.cantidad === valor) return dia;
-      return this.conCelda(dia, hora, naveId, { ...actual, cantidad: valor });
+      const responsable = actual.responsable.trim() ? actual.responsable : this.nombre();
+      const camara = dia.camara.horas[hora].responsableCamara.trim()
+        ? dia.camara.horas[hora].responsableCamara
+        : this.nombre();
+      if (actual.cantidad === valor && actual.responsable === responsable && dia.camara.horas[hora].responsableCamara === camara) {
+        return dia;
+      }
+      return this.conCelda(
+        { ...dia, camara: { horas: { ...dia.camara.horas, [hora]: { ...dia.camara.horas[hora], responsableCamara: camara } } } },
+        hora,
+        naveId,
+        { ...actual, cantidad: valor, responsable },
+      );
     });
   }
 
@@ -210,13 +244,11 @@ export class ProduccionService {
     this.estado.set('conectando');
     try {
       const { initializeApp } = await import('firebase/app');
-      const { getAuth, signInAnonymously } = await import('firebase/auth');
       const firestore = await import('firebase/firestore');
       const app: FirebaseApp = initializeApp(environment.firebase);
       await this.activarAnalytics(app);
       this.fs = firestore;
       this.db = this.abrirFirestore(app, firestore);
-      await signInAnonymously(getAuth(app));
       this.avisoAuth.set('');
       this.escucharConfig();
       this.escucharDia(this.fecha());
@@ -346,7 +378,7 @@ export class ProduccionService {
       const siguiente = cambiar(dia);
       if (siguiente === dia) return dia;
       cambio = true;
-      return { ...siguiente, fecha: this.fecha(), actualizadoEn };
+      return { ...siguiente, fecha: this.fecha(), nombre: this.nombre(), actualizadoEn };
     });
     if (cambio) this.marcarDia();
   }

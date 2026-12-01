@@ -59,6 +59,16 @@ export class App {
     });
   }
 
+  protected entrar(event: Event): void {
+    event.preventDefault();
+    const datos = new FormData(event.target as HTMLFormElement);
+    this.svc.fijarNombre(String(datos.get('nombre') ?? ''));
+  }
+
+  protected cambiarNombre(): void {
+    this.svc.olvidarNombre();
+  }
+
   protected cambiarFecha(event: Event): void {
     const valor = (event.target as HTMLInputElement).value;
     this.svc.setFecha(valor);

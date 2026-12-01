@@ -43,6 +43,36 @@ button,
   touch-action: manipulation;
 }
 
+.puerta {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  gap: 0.8rem;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.puerta h1 {
+  font-size: 2rem;
+}
+
+.puerta button {
+  background: var(--granja);
+  color: white;
+  border-color: var(--granja);
+}
+
+.enlace {
+  margin-top: 0.35rem;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--granja);
+  font-size: 0.85rem;
+}
+
 .app {
   max-width: 1180px;
   margin: 0 auto;

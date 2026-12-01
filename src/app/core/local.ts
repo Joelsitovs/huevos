@@ -16,6 +16,10 @@ export function claveConfig(): string {
   return `${PREFIJO}.config`;
 }
 
+export function claveNombre(): string {
+  return `${PREFIJO}.nombre`;
+}
+
 function leer(clave: string): unknown {
   try {
     const raw = localStorage.getItem(clave);
@@ -56,4 +60,20 @@ export function leerConfigLocal(): ConfigNaves | null {
 
 export function guardarConfigLocal(config: ConfigNaves): void {
   guardar(claveConfig(), config);
+}
+
+export function leerNombreLocal(): string {
+  try {
+    return (localStorage.getItem(claveNombre()) ?? '').trim().slice(0, 40);
+  } catch {
+    return '';
+  }
+}
+
+export function guardarNombreLocal(nombre: string): void {
+  try {
+    localStorage.setItem(claveNombre(), nombre.trim().slice(0, 40));
+  } catch {
+    // El navegador puede rechazar el almacenamiento.
+  }
 }

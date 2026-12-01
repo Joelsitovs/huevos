@@ -1,4 +1,16 @@
-<div class="app">
+@if (!svc.nombre()) {
+  <form class="puerta" (submit)="entrar($event)">
+    <p class="eyebrow">Producción diaria</p>
+    <h1>Control de huevos</h1>
+    <p class="nota">Escribe tu nombre para empezar. No hace falta cuenta.</p>
+    <label class="campo">
+      Nombre
+      <input name="nombre" maxlength="40" autocomplete="name" required />
+    </label>
+    <button type="submit">Entrar</button>
+  </form>
+} @else {
+  <div class="app">
   <a class="saltar" href="#planilla">Saltar a la planilla</a>
 
   @if (svc.configIncompleta) {
@@ -7,8 +19,7 @@
       Pegue la app web del proyecto <strong>huevios-af440</strong> en
       <code>src/environments/environment.ts</code> y en
       <code>src/environments/environment.production.ts</code>
-      (consola → Configuración del proyecto → Tus apps). Luego active Authentication → Anónimo: las
-      reglas piden un usuario autenticado. Mientras tanto la planilla se guarda en este dispositivo.
+      (consola → Configuración del proyecto → Tus apps).       Mientras tanto la planilla se guarda en este dispositivo.
     </aside>
   } @else if (svc.avisoAuth()) {
     <aside class="banner" role="status">{{ svc.avisoAuth() }}</aside>
@@ -24,7 +35,8 @@
       <div>
         <p class="eyebrow">Producción diaria</p>
         <h1>Control de huevos</h1>
-        <p class="nota">{{ fechaTexto() }}</p>
+        <p class="nota">{{ svc.nombre() }} · {{ fechaTexto() }}</p>
+        <button type="button" class="enlace" (click)="cambiarNombre()">Cambiar nombre</button>
       </div>
     </div>
     <p class="estado" [attr.data-estado]="svc.estado()" aria-live="polite">
@@ -173,4 +185,5 @@
     </section>
     <app-como-se-calcula />
   </main>
-</div>
+  </div>
+}
