@@ -1,0 +1,137 @@
+<header class="seccion-cabecera">
+  <div>
+    <p class="eyebrow">Las cuatro naves</p>
+    <h2>Resumen del día</h2>
+    <p class="nota">{{ fechaTexto() }} · cierre a las {{ horaCierre() }}</p>
+  </div>
+</header>
+
+<section
+  class="comparacion"
+  [class.cuadra]="resumen().diferenciaCamaraBuenos === 0"
+  aria-label="Comparación entre cámara y huevos buenos"
+>
+  <article>
+    <p>Total cámara</p>
+    <p class="cifra">{{ formatoNumero(resumen().camara.total) }}</p>
+    @if (resumen().camara.tieneAjuste) {
+      <p class="nota">{{ ecuacionAjuste(resumen().camara.bruto, resumen().camara.ajuste) }}</p>
+    } @else {
+      <p class="nota">TOTALES de las 19:00, sin ajuste.</p>
+    }
+  </article>
+  <article>
+    <p>Huevos buenos</p>
+    <p class="cifra">{{ formatoNumero(resumen().dia.buenos) }}</p>
+    <p class="nota">Suma del día en las 4 naves.</p>
+  </article>
+  <article>
+    <p>Diferencia</p>
+    <p class="cifra">{{ formatoConSigno(resumen().diferenciaCamaraBuenos) }}</p>
+    <p class="nota">{{ textoDiferenciaCamara(resumen().diferenciaCamaraBuenos) }}</p>
+  </article>
+</section>
+
+<h3 class="bloque-titulo">Totales por categoría</h3>
+<div class="tabla-scroll">
+  <table class="planilla planilla-corta">
+    <caption class="sr-only">
+      Totales de todas las naves
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Categoría</th>
+        <th scope="col">Hasta {{ horaCierre() }}</th>
+        <th scope="col">Día completo</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (campo of campos; track campo.clave) {
+        <tr>
+          <th scope="row">{{ campo.etiqueta }}</th>
+          <td class="calculado">{{ formatoNumero(resumen().hastaCierre[campo.clave]) }}</td>
+          <td class="calculado">{{ formatoNumero(resumen().dia[campo.clave]) }}</td>
+        </tr>
+      }
+      <tr>
+        <th scope="row">% buenos</th>
+        <td>
+          {{ formatoPorcentaje(resumen().hastaCierre.buenos, resumen().hastaCierre.totales) }}
+        </td>
+        <td>{{ formatoPorcentaje(resumen().dia.buenos, resumen().dia.totales) }}</td>
+      </tr>
+      <tr>
+        <th scope="row">% rotos</th>
+        <td>{{ formatoPorcentaje(resumen().hastaCierre.rotos, resumen().hastaCierre.totales) }}</td>
+        <td>{{ formatoPorcentaje(resumen().dia.rotos, resumen().dia.totales) }}</td>
+      </tr>
+      <tr>
+        <th scope="row">% sucios</th>
+        <td>
+          {{ formatoPorcentaje(resumen().hastaCierre.sucios, resumen().hastaCierre.totales) }}
+        </td>
+        <td>{{ formatoPorcentaje(resumen().dia.sucios, resumen().dia.totales) }}</td>
+      </tr>
+      <tr>
+        <th scope="row">Cuadre</th>
+        <td>
+          @switch (estadoCuadre(resumen().hastaCierre)) {
+            @case ('vacio') {
+              <span class="muted">—</span>
+            }
+            @case ('ok') {
+              <span class="ok">Cuadra</span>
+            }
+            @case ('error') {
+              <span class="badge">{{ textoDescuadre(resumen().hastaCierre.diferencia) }}</span>
+            }
+          }
+        </td>
+        <td>
+          @switch (estadoCuadre(resumen().dia)) {
+            @case ('vacio') {
+              <span class="muted">—</span>
+            }
+            @case ('ok') {
+              <span class="ok">Cuadra</span>
+            }
+            @case ('error') {
+              <span class="badge">{{ textoDescuadre(resumen().dia.diferencia) }}</span>
+            }
+          }
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3 class="bloque-titulo">Cada nave, día completo</h3>
+<div class="tarjetas-nave">
+  @for (nave of naves(); track nave.id) {
+    <article>
+      <h4>{{ nave.nombre }}</h4>
+      <dl>
+        <div>
+          <dt>Totales</dt>
+          <dd>{{ formatoNumero(resumen().porNave[nave.id].dia.totales) }}</dd>
+        </div>
+        <div>
+          <dt>Buenos</dt>
+          <dd>{{ formatoNumero(resumen().porNave[nave.id].dia.buenos) }}</dd>
+        </div>
+        <div>
+          <dt>Suelo</dt>
+          <dd>{{ formatoNumero(resumen().porNave[nave.id].dia.suelo) }}</dd>
+        </div>
+      </dl>
+      @switch (estadoCuadre(resumen().porNave[nave.id].dia)) {
+        @case ('ok') {
+          <p class="ok">Cuadra</p>
+        }
+        @case ('error') {
+          <p class="badge">{{ textoDescuadre(resumen().porNave[nave.id].dia.diferencia) }}</p>
+        }
+      }
+    </article>
+  }
+</div>

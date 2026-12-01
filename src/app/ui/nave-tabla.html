@@ -1,0 +1,189 @@
+<header class="seccion-cabecera">
+  <div>
+    <p class="eyebrow">Estación</p>
+    <h2>{{ nombre() }}</h2>
+    <p class="nota">{{ fechaTexto() }} · de 6:00 a {{ horaFin }}</p>
+  </div>
+</header>
+
+<p class="leyenda">
+  Suelo se suma aparte. El cuadre comprueba que buenos + rotos + sucios + chicos + grandes +
+  deformados sea igual a huevos totales.
+</p>
+
+<div class="fichas">
+  @for (fila of vista().filas; track fila.hora) {
+    <article class="ficha" [class.descuadre]="fila.diferencia !== null && fila.diferencia !== 0">
+      <div class="ficha-top">
+        <h3>{{ fila.hora }}</h3>
+        @if (fila.diferencia === null) {
+          <span class="muted">Sin cuadre</span>
+        } @else if (fila.diferencia === 0) {
+          <span class="ok">Cuadra</span>
+        } @else {
+          <span class="badge">{{ textoDescuadre(fila.diferencia) }}</span>
+        }
+      </div>
+      <div class="rejilla">
+        @for (campo of campos; track campo.clave) {
+          <label>
+            {{ campo.etiqueta }}
+            <input
+              appValor
+              class="entrada"
+              [appValor]="fila.conteo[campo.clave]"
+              [appSeleccionar]="true"
+              inputmode="numeric"
+              autocomplete="off"
+              [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
+              (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
+            />
+          </label>
+        }
+      </div>
+    </article>
+  }
+</div>
+
+<div class="tabla-scroll solo-ancho">
+  <table class="planilla">
+    <caption class="sr-only">
+      Conteo por hora de
+      {{
+        nombre()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Hora</th>
+        @for (campo of campos; track campo.clave) {
+          <th scope="col" [attr.title]="campo.etiqueta">
+            <span class="corto">{{ campo.corto }}</span>
+            <span class="largo">{{ campo.etiqueta }}</span>
+          </th>
+        }
+        <th scope="col">Cuadre</th>
+      </tr>
+    </thead>
+    <tbody (keydown)="bajar($event)">
+      @for (fila of vista().filas; track fila.hora) {
+        <tr [class.descuadre]="fila.diferencia !== null && fila.diferencia !== 0">
+          <th scope="row">{{ fila.hora }}</th>
+          @for (campo of campos; track campo.clave) {
+            <td>
+              <input
+                appValor
+                class="entrada solo-pantalla"
+                [appValor]="fila.conteo[campo.clave]"
+                [appSeleccionar]="true"
+                inputmode="numeric"
+                autocomplete="off"
+                [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
+                (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
+              />
+              <span class="solo-print">{{ textoCelda(fila.conteo[campo.clave]) }}</span>
+            </td>
+          }
+          <td class="cuadre">
+            @if (fila.diferencia === null) {
+              <span class="muted">—</span>
+            } @else if (fila.diferencia === 0) {
+              <span class="ok">OK</span>
+            } @else {
+              <span class="badge">{{ textoDescuadre(fila.diferencia) }}</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row">Hasta {{ horaCierre() }}</th>
+        @for (campo of campos; track campo.clave) {
+          <td class="calculado">{{ formatoNumero(vista().hastaCierre[campo.clave]) }}</td>
+        }
+        <td class="cuadre">
+          @switch (estadoCuadre(vista().hastaCierre)) {
+            @case ('vacio') {
+              <span class="muted">—</span>
+            }
+            @case ('ok') {
+              <span class="ok">Cuadra</span>
+            }
+            @case ('error') {
+              <span class="badge">{{ textoDescuadre(vista().hastaCierre.diferencia) }}</span>
+            }
+          }
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Día {{ horaFin }}</th>
+        @for (campo of campos; track campo.clave) {
+          <td class="calculado">{{ formatoNumero(vista().dia[campo.clave]) }}</td>
+        }
+        <td class="cuadre">
+          @switch (estadoCuadre(vista().dia)) {
+            @case ('vacio') {
+              <span class="muted">—</span>
+            }
+            @case ('ok') {
+              <span class="ok">Cuadra</span>
+            }
+            @case ('error') {
+              <span class="badge">{{ textoDescuadre(vista().dia.diferencia) }}</span>
+            }
+          }
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="pcts">
+  <article>
+    <h3>Hasta el cierre ({{ horaCierre() }})</h3>
+    <p class="nota">
+      Totales {{ formatoNumero(vista().hastaCierre.totales) }} · Buenos
+      {{ formatoNumero(vista().hastaCierre.buenos) }} · Suelo
+      {{ formatoNumero(vista().hastaCierre.suelo) }}
+    </p>
+    <ul>
+      <li>
+        Buenos
+        <strong>{{
+          formatoPorcentaje(vista().hastaCierre.buenos, vista().hastaCierre.totales)
+        }}</strong>
+      </li>
+      <li>
+        Rotos
+        <strong>{{
+          formatoPorcentaje(vista().hastaCierre.rotos, vista().hastaCierre.totales)
+        }}</strong>
+      </li>
+      <li>
+        Sucios
+        <strong>{{
+          formatoPorcentaje(vista().hastaCierre.sucios, vista().hastaCierre.totales)
+        }}</strong>
+      </li>
+    </ul>
+  </article>
+  <article>
+    <h3>Total del día (hasta {{ horaFin }})</h3>
+    <p class="nota">
+      Totales {{ formatoNumero(vista().dia.totales) }} · Buenos
+      {{ formatoNumero(vista().dia.buenos) }} · Suelo {{ formatoNumero(vista().dia.suelo) }}
+    </p>
+    <ul>
+      <li>
+        Buenos <strong>{{ formatoPorcentaje(vista().dia.buenos, vista().dia.totales) }}</strong>
+      </li>
+      <li>
+        Rotos <strong>{{ formatoPorcentaje(vista().dia.rotos, vista().dia.totales) }}</strong>
+      </li>
+      <li>
+        Sucios <strong>{{ formatoPorcentaje(vista().dia.sucios, vista().dia.totales) }}</strong>
+      </li>
+    </ul>
+  </article>
+</div>
