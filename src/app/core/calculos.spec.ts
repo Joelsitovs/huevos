@@ -1,4 +1,4 @@
-import { cruceCamara, filasCamara, resumenDia, stockQueQueda, totalCamara, vistaNave } from './calculos';
+import { cruceCamara, filasCamara, resumenDia, stockInicial, stockQueQueda, totalCamara, vistaNave } from './calculos';
 import { ecuacionAjuste, formatoPorcentaje, textoDescuadre } from './formato';
 import { conteoVacio, diaVacio, horasConteoVacias, type Hora, type NaveId } from './modelo';
 
@@ -161,6 +161,24 @@ describe('cámara', () => {
     sinRecuento.stockAyer = 6000;
     sinRecuento.ajuste = 10;
     expect(stockQueQueda(sinRecuento)).toBe(8010);
+  });
+
+  it('al pasar de noviembre a diciembre copia el cierre de ayer si hoy no se editó a mano', () => {
+    const ayer = diaVacio('2026-11-30');
+    ayer.ajuste = 6480;
+    ayer.stockAyer = 0;
+    ayer.stockAyerManual = false;
+
+    const hoy = diaVacio('2026-12-01');
+    hoy.stockAyer = 0;
+    hoy.stockAyerManual = false;
+
+    expect(stockQueQueda(ayer)).toBe(6480);
+    expect(stockInicial(hoy, ayer)).toBe(6480);
+
+    hoy.stockAyer = 0;
+    hoy.stockAyerManual = true;
+    expect(stockInicial(hoy, ayer)).toBe(0);
   });
 });
 

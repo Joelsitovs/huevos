@@ -104,6 +104,8 @@ export interface DiaProduccion {
    * null: todavía no se ha copiado el cierre de ayer.
    */
   stockAyer: number | null;
+  /** True solo si el usuario cambió el stock a mano. Si no, se vuelve a leer el cierre de ayer. */
+  stockAyerManual: boolean;
   naves: Record<NaveId, { horas: Record<Hora, ConteoHora> }>;
   camara: { horas: Record<Hora, CamaraHora> };
 }
@@ -233,6 +235,7 @@ export function diaVacio(fecha: string): DiaProduccion {
     lote: '',
     periodo: '',
     stockAyer: null,
+    stockAyerManual: false,
     naves: mapaNaves(() => ({ horas: horasConteoVacias() })),
     camara: {
       horas: mapaHoras(() => ({
@@ -301,6 +304,7 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
   dia.lote = textoCorto(data['lote'], 40).trim();
   dia.periodo = textoCorto(data['periodo'], 40).trim();
   dia.stockAyer = 'stockAyer' in data ? enteroONull(data['stockAyer']) : null;
+  dia.stockAyerManual = data['stockAyerManual'] === true;
 
   const navesRaw = data['naves'];
   if (navesRaw && typeof navesRaw === 'object') {

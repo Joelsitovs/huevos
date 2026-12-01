@@ -1,7 +1,7 @@
 import { firebaseConfigValida } from './firebase-config';
 import { mensajeError } from './mensaje-error';
 import { environment } from '../../environments/environment';
-import { anotarResponsable, horaBloqueada, hoyISO, normalizarDia, normalizarNaves, parseAjuste, parseConteo } from './modelo';
+import { anotarResponsable, fechaAnterior, horaBloqueada, hoyISO, normalizarDia, normalizarNaves, parseAjuste, parseConteo } from './modelo';
 
 describe('entradas', () => {
   it('acepta enteros y rechaza texto a medias', () => {
@@ -18,6 +18,12 @@ describe('entradas', () => {
 
   it('formatea la fecha local', () => {
     expect(hoyISO(new Date(2026, 10, 29))).toBe('2026-11-29');
+  });
+
+  it('resta un día al cambiar de mes sin usar UTC', () => {
+    expect(fechaAnterior('2026-12-01')).toBe('2026-11-30');
+    expect(fechaAnterior('2026-01-01')).toBe('2025-12-31');
+    expect(fechaAnterior('2026-03-01')).toBe('2026-02-28');
   });
 
   it('bloquea las horas ya pasadas y deja editable la hora en curso', () => {
