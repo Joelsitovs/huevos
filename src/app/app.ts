@@ -24,6 +24,16 @@ import {
   type NaveId,
 } from './core/modelo';
 import { ProduccionService } from './core/produccion.service';
+import {
+  LucideCamera,
+  LucideChevronLeft,
+  LucideChevronRight,
+  LucideDownload,
+  LucideLock,
+  LucideLockOpen,
+  LucidePrinter,
+  LucideWrench,
+} from '@lucide/angular';
 import { CamaraTabla } from './ui/camara-tabla';
 import { ComoSeCalcula } from './ui/como-se-calcula';
 import { NaveTabla } from './ui/nave-tabla';
@@ -33,7 +43,20 @@ type Vista = NaveId | 'camara' | 'resumen';
 
 @Component({
   selector: 'app-root',
-  imports: [NaveTabla, CamaraTabla, ResumenDiaVista, ComoSeCalcula],
+  imports: [
+    NaveTabla,
+    CamaraTabla,
+    ResumenDiaVista,
+    ComoSeCalcula,
+    LucideChevronLeft,
+    LucideChevronRight,
+    LucideLock,
+    LucideLockOpen,
+    LucideDownload,
+    LucidePrinter,
+    LucideWrench,
+    LucideCamera,
+  ],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

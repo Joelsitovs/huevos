@@ -65,11 +65,23 @@
   </section>
 
   <details class="panel herramientas no-imprimir">
-    <summary>Herramientas</summary>
+    <summary>
+      <svg lucideWrench [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+      Herramientas
+    </summary>
     <div class="acciones">
-      <button type="button" (click)="exportarNave()" [disabled]="!naveAbierta()">CSV de esta nave</button>
-      <button type="button" (click)="exportarNaves()">CSV de las 4 naves</button>
-      <button type="button" (click)="imprimir()">Imprimir</button>
+      <button type="button" class="con-icono" (click)="exportarNave()" [disabled]="!naveAbierta()">
+        <svg lucideDownload [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+        CSV de esta nave
+      </button>
+      <button type="button" class="con-icono" (click)="exportarNaves()">
+        <svg lucideDownload [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+        CSV de las 4 naves
+      </button>
+      <button type="button" class="con-icono" (click)="imprimir()">
+        <svg lucidePrinter [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+        Imprimir
+      </button>
     </div>
     <p class="nota">Una planilla por nave, como el papel.</p>
     <div class="planilla-meta">
@@ -118,7 +130,7 @@
           [disabled]="esPrimera()"
           aria-label="Hora anterior"
         >
-          ‹
+          <svg lucideChevronLeft [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
         </button>
         <p class="reloj-hora">
           <span class="eyebrow">Hora</span>
@@ -131,7 +143,7 @@
           [disabled]="esUltima()"
           aria-label="Hora siguiente"
         >
-          ›
+          <svg lucideChevronRight [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
         </button>
       </div>
       <div class="horas-grid" role="tablist" aria-label="Horas del día">
@@ -175,6 +187,7 @@
         [class.activa]="vista() === 'camara'"
         (click)="vista.set('camara')"
       >
+        <svg lucideCamera [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
         Cámara
       </button>
       <button
@@ -191,16 +204,12 @@
 
   @if (horaPasada() && claveDesbloqueo() !== claveVista()) {
     <div class="hora-bloqueo no-imprimir">
-      <span class="candado" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16">
-          <path
-            fill="currentColor"
-            d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z"
-          />
-        </svg>
-      </span>
+      <svg lucideLock [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
       <span>Hora cerrada</span>
-      <button type="button" class="btn-silencio" (click)="pedirDesbloqueo()">Desbloquear</button>
+      <button type="button" class="btn-silencio con-icono" (click)="pedirDesbloqueo()">
+        <svg lucideLockOpen [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+        Desbloquear
+      </button>
     </div>
     @if (pidiendoClave() === claveVista()) {
       <div class="velo" (click)="cancelarDesbloqueo()">
@@ -224,8 +233,12 @@
     }
   } @else if (horaPasada()) {
     <div class="hora-bloqueo abierta no-imprimir">
+      <svg lucideLockOpen [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
       <span>Editando esta hora</span>
-      <button type="button" class="btn-silencio" (click)="bloquearDeNuevo()">Bloquear</button>
+      <button type="button" class="btn-silencio con-icono" (click)="bloquearDeNuevo()">
+        <svg lucideLock [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+        Bloquear
+      </button>
     </div>
   }
 

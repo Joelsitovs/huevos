@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
 
+import { LucideCheck, LucideLock } from '@lucide/angular';
+
 /** Nombre de quien rellena una hora. Se escribe en local y solo se fija al confirmar. */
 @Component({
   selector: 'app-responsable',
+  imports: [LucideLock, LucideCheck],
   templateUrl: './responsable-campo.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
