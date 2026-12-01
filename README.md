@@ -20,9 +20,12 @@ La configuración web de `huevios-af440` ya está en `src/environments/environme
 
 ## Configuración de Firebase
 
+No hace falta cuenta. Al abrir, la persona escribe su nombre y la planilla guarda en Firestore cada cambio.
+
 1. En la [consola](https://console.firebase.google.com/) abra el proyecto `huevios-af440`.
-2. Active **Authentication → Anónimo**. Las reglas solo dejan pasar a un usuario autenticado; la app inicia esa sesión sola, sin formulario.
-3. Cree la base de Cloud Firestore (modo de producción, región cercana a la granja) si el proyecto todavía no tiene una. El despliegue de reglas sustituye las reglas temporales de la consola.
+2. Cree la base de Cloud Firestore si el proyecto todavía no tiene una. El despliegue de reglas sustituye las reglas de la consola.
+
+Las reglas actuales dejan leer y escribir la planilla sin autenticación, porque así se usa en la granja. Revíselas antes de publicar la dirección fuera del equipo.
 
 ## Qué se guarda
 

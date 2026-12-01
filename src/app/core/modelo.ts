@@ -90,6 +90,7 @@ export interface DiaProduccion {
   horaCierre: Hora;
   ajuste: number | null;
   actualizadoEn: string;
+  nombre: string;
   naves: Record<NaveId, { horas: Record<Hora, ConteoHora> }>;
   camara: { horas: Record<Hora, CamaraHora> };
 }
@@ -185,6 +186,7 @@ export function diaVacio(fecha: string): DiaProduccion {
     horaCierre: HORA_CIERRE_DEFAULT,
     ajuste: null,
     actualizadoEn: '',
+    nombre: '',
     naves: mapaNaves(() => ({ horas: horasConteoVacias() })),
     camara: {
       horas: mapaHoras(() => ({
@@ -248,6 +250,7 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
   }
   dia.ajuste = enteroONull(data['ajuste'], true);
   dia.actualizadoEn = textoCorto(data['actualizadoEn'], 40);
+  dia.nombre = textoCorto(data['nombre'], 40).trim();
 
   const navesRaw = data['naves'];
   if (navesRaw && typeof navesRaw === 'object') {

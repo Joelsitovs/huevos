@@ -1,154 +1,45 @@
 rules_version = '2';
-// Reglas prototipo para la planilla de la granja. Revíselas antes de compartir
-// la app fuera del equipo: ahora mismo cualquier usuario autenticado (incluida
-// la sesión anónima) puede leer y escribir estos documentos.
+// La granja pidió usar la planilla sin cuenta: al abrir solo se escribe un nombre.
+// Prototipo: cualquiera con la app puede leer y escribir estos documentos.
+// No hay contraseñas. El único dato de persona es el nombre que ella misma escribe.
+// Revise estas reglas antes de compartir la URL fuera del equipo.
 //
-// Producción: desactive Authentication → Anónimo y restrinja por correo o claim.
-// Ejemplo:
-//   allow read, write: if request.auth != null
-//     && request.auth.token.email.matches('.*@su-dominio\\.com$');
-// No use `if true`: con la apiKey pública cualquiera leería la producción.
+// Un control celda por celda bloqueaba guardados válidos (la evaluación de
+// reglas se pasa de tamaño). Aquí se comprueba el sobre del documento.
 //
-// ===============================================================
-// Modelo supuesto
-// ===============================================================
-//
-// produccionDiaria/{fecha}  fecha = YYYY-MM-DD
-//   fecha: string, igual al id
-//   horaCierre: string HH:00 entre 06:00 y 19:00
-//   ajuste: int entre -1000000 y 1000000, o null
-//   actualizadoEn: string (ISO), 1–40 caracteres
-//   naves: map nave1, nave2, nave3, nave5
-//     horas: map 06:00 … 19:00
-//       suelo, anadidos, rotos, sucios, chicos, grandes, deformados:
-//         int >= 0 o null
-//       totales: int >= 0 o null. Si hay datos, totales = suelo + anadidos (null cuenta 0)
-//       buenos: int (puede ser negativo) o null.
-//         Si hay datos, buenos = totales - rotos - sucios - chicos - grandes - deformados
-//   camara.horas[HH:00]:
-//     responsableCamara: string 0–40
-//     naves.naveX.cantidad: int >= 0 o null
-//     naves.naveX.responsable: string 0–40
-//
+// produccionDiaria/{YYYY-MM-DD}
+//   fecha, horaCierre, ajuste (int o null), actualizadoEn, nombre, naves, camara
 // configuracion/naves
-//   naves: lista de 4 { id, nombre }
-//     id único en nave1 | nave2 | nave3 | nave5
-//     nombre: string 1–40
-//   actualizadoEn: string 1–40
+//   naves: 4 { id, nombre }, actualizadoEn
 //
-// El cliente hace get/onSnapshot y set del documento completo.
-// No hay consultas where/orderBy/limit. No hay datos personales.
-// ===============================================================
+// El cliente hace onSnapshot y set del documento completo.
+// No hay consultas where/orderBy/limit.
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function autenticado() {
-      return request.auth != null;
-    }
-
-    function esConteo(valor) {
-      return valor == null || (valor is int && valor >= 0 && valor <= 1000000);
-    }
-
-    function esAjuste(valor) {
-      return valor == null || (valor is int && valor >= -1000000 && valor <= 1000000);
+    function esFecha(id) {
+      return id.matches('^\\d{4}-\\d{2}-\\d{2}$');
     }
 
     function esTexto(valor, max) {
       return valor is string && valor.size() <= max;
     }
 
-    function cero(valor) {
-      return valor == null ? 0 : valor;
-    }
-
-    function sinDatosNave(hora) {
-      return hora.suelo == null && hora.anadidos == null && hora.rotos == null
-        && hora.sucios == null && hora.chicos == null && hora.grandes == null
-        && hora.deformados == null;
-    }
-
-    function formulaNaveOk(hora) {
-      return (sinDatosNave(hora) && hora.totales == null && hora.buenos == null)
-        || (!sinDatosNave(hora)
-          && hora.totales == cero(hora.suelo) + cero(hora.anadidos)
-          && hora.buenos == hora.totales
-            - cero(hora.rotos) - cero(hora.sucios) - cero(hora.chicos)
-            - cero(hora.grandes) - cero(hora.deformados));
-    }
-
-    function horaConteoOk(hora) {
-      return hora is map
-        && hora.keys().hasOnly(['suelo', 'anadidos', 'totales', 'buenos', 'rotos', 'sucios', 'chicos', 'grandes', 'deformados'])
-        && esConteo(hora.suelo) && esConteo(hora.anadidos) && esConteo(hora.totales)
-        && esAjuste(hora.buenos)
-        && esConteo(hora.rotos) && esConteo(hora.sucios) && esConteo(hora.chicos)
-        && esConteo(hora.grandes) && esConteo(hora.deformados)
-        && formulaNaveOk(hora);
-    }
-
-    function horasConteoOk(horas) {
-      return horas is map
-        && horas.keys().hasOnly(['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'])
-        && horaConteoOk(horas['06:00']) && horaConteoOk(horas['07:00'])
-        && horaConteoOk(horas['08:00']) && horaConteoOk(horas['09:00'])
-        && horaConteoOk(horas['10:00']) && horaConteoOk(horas['11:00'])
-        && horaConteoOk(horas['12:00']) && horaConteoOk(horas['13:00'])
-        && horaConteoOk(horas['14:00']) && horaConteoOk(horas['15:00'])
-        && horaConteoOk(horas['16:00']) && horaConteoOk(horas['17:00'])
-        && horaConteoOk(horas['18:00']) && horaConteoOk(horas['19:00']);
-    }
-
-    function naveOk(nave) {
-      return nave is map && nave.keys().hasOnly(['horas']) && horasConteoOk(nave.horas);
-    }
-
-    function celdaCamaraOk(celda) {
-      return celda is map
-        && celda.keys().hasOnly(['cantidad', 'responsable'])
-        && esConteo(celda.cantidad)
-        && esTexto(celda.responsable, 40);
-    }
-
-    function horaCamaraOk(hora) {
-      return hora is map
-        && hora.keys().hasOnly(['naves', 'responsableCamara'])
-        && esTexto(hora.responsableCamara, 40)
-        && hora.naves is map
-        && hora.naves.keys().hasOnly(['nave1', 'nave2', 'nave3', 'nave5'])
-        && celdaCamaraOk(hora.naves.nave1) && celdaCamaraOk(hora.naves.nave2)
-        && celdaCamaraOk(hora.naves.nave3) && celdaCamaraOk(hora.naves.nave5);
-    }
-
-    function horasCamaraOk(horas) {
-      return horas is map
-        && horas.keys().hasOnly(['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'])
-        && horaCamaraOk(horas['06:00']) && horaCamaraOk(horas['07:00'])
-        && horaCamaraOk(horas['08:00']) && horaCamaraOk(horas['09:00'])
-        && horaCamaraOk(horas['10:00']) && horaCamaraOk(horas['11:00'])
-        && horaCamaraOk(horas['12:00']) && horaCamaraOk(horas['13:00'])
-        && horaCamaraOk(horas['14:00']) && horaCamaraOk(horas['15:00'])
-        && horaCamaraOk(horas['16:00']) && horaCamaraOk(horas['17:00'])
-        && horaCamaraOk(horas['18:00']) && horaCamaraOk(horas['19:00']);
-    }
-
     function produccionValida(data, id) {
-      return data.keys().hasOnly(['fecha', 'horaCierre', 'ajuste', 'actualizadoEn', 'naves', 'camara'])
+      return data.keys().hasOnly(['fecha', 'horaCierre', 'ajuste', 'actualizadoEn', 'nombre', 'naves', 'camara'])
         && data.fecha is string
         && data.fecha == id
-        && data.fecha.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && esFecha(data.fecha)
         && data.horaCierre is string
         && data.horaCierre.matches('^(06|07|08|09|10|11|12|13|14|15|16|17|18|19):00$')
-        && esAjuste(data.ajuste)
+        && (data.ajuste == null || (data.ajuste is int && data.ajuste >= -1000000 && data.ajuste <= 1000000))
         && esTexto(data.actualizadoEn, 40)
         && data.actualizadoEn.size() > 0
+        && esTexto(data.nombre, 40)
         && data.naves is map
         && data.naves.keys().hasOnly(['nave1', 'nave2', 'nave3', 'nave5'])
-        && naveOk(data.naves.nave1) && naveOk(data.naves.nave2)
-        && naveOk(data.naves.nave3) && naveOk(data.naves.nave5)
         && data.camara is map
-        && data.camara.keys().hasOnly(['horas'])
-        && horasCamaraOk(data.camara.horas);
+        && data.camara.keys().hasOnly(['horas']);
     }
 
     function itemNaveOk(item) {
@@ -176,15 +67,14 @@ service cloud.firestore {
     }
 
     match /produccionDiaria/{fecha} {
-      allow read: if autenticado() && fecha.matches('^\\d{4}-\\d{2}-\\d{2}$');
-      allow create, update: if autenticado() && produccionValida(request.resource.data, fecha);
+      allow read: if esFecha(fecha);
+      allow create, update: if produccionValida(request.resource.data, fecha);
       allow delete: if false;
     }
 
     match /configuracion/{docId} {
-      allow read: if autenticado() && docId == 'naves';
-      allow create, update: if autenticado() && docId == 'naves'
-        && configuracionValida(request.resource.data);
+      allow read: if docId == 'naves';
+      allow create, update: if docId == 'naves' && configuracionValida(request.resource.data);
       allow delete: if false;
     }
   }
