@@ -2,7 +2,7 @@
   <div>
     <p class="eyebrow">Desinfección</p>
     <h2>Control de huevos para desinfectar</h2>
-    <p class="nota">{{ fechaTexto() }} · el subtotal y TOTALES se calculan solos</p>
+    <p class="nota">{{ fechaTexto() }} · la cantidad son los huevos buenos y el subtotal se suma solo</p>
   </div>
 </header>
 
@@ -18,19 +18,10 @@
     @for (nave of naves(); track nave.id) {
       <section class="nave-mini">
         <h3>{{ nave.nombre }}</h3>
-        <label>
-          Cantidad
-          <input
-            appValor
-            class="entrada"
-            [appValor]="fila.naves[nave.id].cantidad"
-            [appSeleccionar]="true"
-            inputmode="numeric"
-            autocomplete="off"
-            [attr.aria-label]="fila.hora + ' cantidad ' + nave.nombre"
-            (appValorChange)="alCantidad(fila.hora, nave.id, $event)"
-          />
-        </label>
+        <p class="dato-calc">
+          <span>Cantidad</span>
+          <strong>{{ textoCantidad(fila.naves[nave.id].cantidad) || '—' }}</strong>
+        </p>
         <p class="dato-calc">
           <span>Subtotal</span>
           <strong>{{ formatoNumero(fila.naves[nave.id].subtotal) }}</strong>

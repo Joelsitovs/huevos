@@ -4,10 +4,10 @@ import { diaVacio, navesPorDefecto } from './modelo';
 describe('csv', () => {
   it('exporta el día con punto y coma y el total de la cámara', () => {
     const dia = diaVacio('2026-11-29');
-    dia.camara.horas['06:00'].naves.nave1.cantidad = 124;
-    dia.camara.horas['06:00'].naves.nave2.cantidad = 120;
-    dia.camara.horas['06:00'].naves.nave3.cantidad = 140;
-    dia.camara.horas['06:00'].naves.nave5.cantidad = 116;
+    dia.naves.nave1.horas['06:00'] = { ...dia.naves.nave1.horas['06:00'], anadidos: 124 };
+    dia.naves.nave2.horas['06:00'] = { ...dia.naves.nave2.horas['06:00'], anadidos: 120 };
+    dia.naves.nave3.horas['06:00'] = { ...dia.naves.nave3.horas['06:00'], anadidos: 140 };
+    dia.naves.nave5.horas['06:00'] = { ...dia.naves.nave5.horas['06:00'], anadidos: 116 };
 
     const csv = construirCsv(dia, navesPorDefecto());
 

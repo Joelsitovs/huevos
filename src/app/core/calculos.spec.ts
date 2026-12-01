@@ -12,14 +12,14 @@ function diaDeCamara(
     [Hora, Partial<Record<NaveId, number>>]
   >) {
     for (const [nave, cantidad] of Object.entries(fila) as Array<[NaveId, number]>) {
-      dia.camara.horas[hora].naves[nave].cantidad = cantidad;
+      dia.naves[nave].horas[hora] = { ...conteoVacio(), anadidos: cantidad };
     }
   }
   return dia;
 }
 
 describe('cámara', () => {
-  it('sigue la planilla de papel: 500 a las 6:00 y subtotal 304 a las 8:00', () => {
+  it('copia los huevos buenos y acumula el subtotal', () => {
     const dia = diaDeCamara({
       '06:00': { nave1: 124, nave2: 120, nave3: 140, nave5: 116 },
       '08:00': { nave1: 180 },
@@ -107,8 +107,8 @@ describe('resumen', () => {
 
     expect(resumen.dia.buenos).toBe(350);
     expect(resumen.dia.totales).toBe(450);
-    expect(resumen.camara.total).toBe(530);
-    expect(resumen.diferenciaCamaraBuenos).toBe(180);
+    expect(resumen.camara.total).toBe(360);
+    expect(resumen.diferenciaCamaraBuenos).toBe(10);
     expect(resumen.dia.diferencia).toBe(0);
   });
 });
