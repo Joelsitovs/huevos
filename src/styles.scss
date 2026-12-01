@@ -703,58 +703,112 @@ table.planilla {
 }
 
 .reloj {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 0.5rem;
-  align-items: end;
-  margin-bottom: 0.55rem;
-}
-
-.flecha {
-  min-height: 48px;
-}
-
-.hora-actual {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 7.5rem;
-  font-size: 0.75rem;
-  font-weight: 750;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--suave);
-}
-
-.hora-actual select {
-  min-height: 48px;
-  border-radius: 14px;
+  margin-bottom: 0.7rem;
+  padding: 0.55rem 0.6rem 0.65rem;
   border: 1px solid var(--linea);
-  background: white;
-  padding: 0 0.7rem;
-  font-size: 1.15rem;
-  font-weight: 750;
+  border-radius: 16px;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+}
+
+.reloj-cabecera {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.reloj-hora {
+  margin: 0;
   text-align: center;
-  color: var(--tinta);
+}
+
+.reloj-hora .eyebrow {
+  margin: 0;
+}
+
+.reloj-hora strong {
+  display: block;
+  font-size: 1.45rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--granja-oscura);
+}
+
+.reloj .flecha {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.reloj .flecha:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .horas-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.35rem;
-  margin: 0 0 0.75rem;
+  margin-top: 0.55rem;
 }
 
 .horas-grid button {
-  min-height: 40px;
-  padding: 0;
+  position: relative;
+  min-height: 44px;
+  padding: 0 0 0.15rem;
   border-radius: 12px;
-  font-size: 0.85rem;
+  border-color: var(--linea);
+  background: white;
+  color: var(--suave);
+  font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
 }
 
 .horas-grid button.con-datos:not(.activa) {
   background: #e7f3ec;
+  border-color: #cfe3d6;
+  color: var(--granja-oscura);
+}
+
+.horas-grid button.con-datos:not(.activa)::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--granja);
+}
+
+.horas-grid button.activa,
+.horas-grid button.activa:hover {
+  background: var(--granja);
+  border-color: var(--granja);
+  color: white;
+  box-shadow: 0 0 0 3px rgb(31 107 74 / 18%);
+}
+
+.leyenda-hora {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.45rem 0 0;
+  color: var(--suave);
+  font-size: 0.72rem;
+}
+
+.leyenda-hora i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--granja);
 }
 
 .hora-panel {
@@ -1255,6 +1309,9 @@ table.planilla {
   }
   .chips {
     grid-template-columns: repeat(4, 1fr);
+  }
+  .reloj {
+    max-width: 34rem;
   }
   .resumen-hero {
     justify-content: flex-start;

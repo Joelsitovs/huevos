@@ -46,7 +46,6 @@ export class App {
   protected readonly horasConDatos = computed(() => horasMarcadas(this.vista(), this.svc.dia()));
   protected readonly resumen = computed(() => resumenDia(this.svc.dia()));
   private readonly cierreSelect = viewChild<ElementRef<HTMLSelectElement>>('cierre');
-  private readonly horaSelect = viewChild<ElementRef<HTMLSelectElement>>('horaSelect');
 
   constructor() {
     // El <select> se queda en la primera opción si el valor se aplica antes que las opciones.
@@ -54,8 +53,6 @@ export class App {
       write: () => {
         const cierre = this.cierreSelect()?.nativeElement;
         if (cierre) cierre.value = this.svc.dia().horaCierre;
-        const hora = this.horaSelect()?.nativeElement;
-        if (hora) hora.value = this.hora();
       },
     });
   }
@@ -100,11 +97,6 @@ export class App {
   protected imprimir(): void {
     this.svc.flush();
     window.print();
-  }
-
-  protected fijarHora(event: Event): void {
-    const valor = (event.target as HTMLSelectElement).value;
-    if (esHora(valor)) this.hora.set(valor);
   }
 
   protected moverHora(delta: number): void {
