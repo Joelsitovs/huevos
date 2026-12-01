@@ -28,5 +28,18 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Control de huevos');
     expect(compiled.textContent).toContain('Ana');
     expect(compiled.querySelector('select')?.value).toBe('18:00');
+    const activa = compiled.querySelector('.horas-grid button.activa') as HTMLButtonElement;
+    expect(activa?.getAttribute('aria-selected')).toBe('true');
+    expect(compiled.textContent).not.toContain('Anterior');
+    expect(compiled.querySelector('[aria-label="Hora anterior"]')).not.toBeNull();
+
+    const otra = [...compiled.querySelectorAll('.horas-grid button')].find(
+      (boton) => boton !== activa,
+    ) as HTMLButtonElement;
+    otra.click();
+    fixture.detectChanges();
+    expect(otra.classList.contains('activa')).toBe(true);
+    expect(activa.classList.contains('activa')).toBe(false);
+    expect(compiled.querySelector('.reloj-hora strong')?.textContent).toBe(otra.textContent?.trim() + ':00');
   });
 });

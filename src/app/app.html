@@ -85,36 +85,47 @@
   </details>
 
   @if (vista() !== 'resumen') {
-    <div class="reloj no-imprimir">
-      <button type="button" class="flecha" (click)="moverHora(-1)" [disabled]="esPrimera()">
-        Anterior
-      </button>
-      <label class="hora-actual">
-        Hora
-        <select #horaSelect (change)="fijarHora($event)">
-          @for (opcion of horas; track opcion) {
-            <option [value]="opcion">{{ opcion }}</option>
-          }
-        </select>
-      </label>
-      <button type="button" class="flecha" (click)="moverHora(1)" [disabled]="esUltima()">
-        Siguiente
-      </button>
-    </div>
-    <div class="horas-grid no-imprimir" role="tablist" aria-label="Horas del día">
-      @for (opcion of horas; track opcion) {
+    <section class="reloj no-imprimir" aria-label="Hora del día">
+      <div class="reloj-cabecera">
         <button
           type="button"
-          role="tab"
-          [attr.aria-selected]="hora() === opcion"
-          [class.activa]="hora() === opcion"
-          [class.con-datos]="horasConDatos().has(opcion)"
-          (click)="hora.set(opcion)"
+          class="flecha"
+          (click)="moverHora(-1)"
+          [disabled]="esPrimera()"
+          aria-label="Hora anterior"
         >
-          {{ opcion.slice(0, 2) }}
+          ‹
         </button>
-      }
-    </div>
+        <p class="reloj-hora">
+          <span class="eyebrow">Hora</span>
+          <strong>{{ hora() }}</strong>
+        </p>
+        <button
+          type="button"
+          class="flecha"
+          (click)="moverHora(1)"
+          [disabled]="esUltima()"
+          aria-label="Hora siguiente"
+        >
+          ›
+        </button>
+      </div>
+      <div class="horas-grid" role="tablist" aria-label="Horas del día">
+        @for (opcion of horas; track opcion) {
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="hora() === opcion"
+            [class.activa]="hora() === opcion"
+            [class.con-datos]="horasConDatos().has(opcion)"
+            (click)="hora.set(opcion)"
+          >
+            {{ opcion.slice(0, 2) }}
+          </button>
+        }
+      </div>
+      <p class="leyenda-hora"><i aria-hidden="true"></i> Con datos</p>
+    </section>
   }
 
   <nav class="tabs no-imprimir" aria-label="Secciones">
