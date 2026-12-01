@@ -247,13 +247,40 @@ export function diaVacio(fecha: string): DiaProduccion {
   };
 }
 
+/**
+ * Entero de un conteo. Acepta separadores de miles (`12.368`, `12 368`, `12,368`)
+ * y, si hay decimales, se queda con la parte entera.
+ */
 export function parseConteo(raw: string): number | null | undefined {
-  const texto = raw.trim();
-  if (texto === '') return null;
-  if (!/^\d+$/.test(texto)) return undefined;
+  if (raw.trim() === '') return null;
+  const texto = parteEntera(raw);
+  if (texto == null) return undefined;
   const valor = Number(texto);
   if (valor > LIMITE) return undefined;
   return valor;
+}
+
+function parteEntera(raw: string): string | null {
+  const texto = raw.trim().replace(/[\s\u00a0\u202f\u2009]/g, '');
+  if (!/^[\d.,]+$/.test(texto)) return null;
+
+  const ultimoPunto = texto.lastIndexOf('.');
+  const ultimaComa = texto.lastIndexOf(',');
+  if (ultimoPunto >= 0 && ultimaComa >= 0) {
+    const decimalEsPunto = ultimoPunto > ultimaComa;
+    const corte = decimalEsPunto ? ultimoPunto : ultimaComa;
+    const miles = decimalEsPunto ? ',' : '.';
+    const entero = texto.slice(0, corte).replaceAll(miles, '');
+    return /^\d+$/.test(entero) ? entero : null;
+  }
+
+  const sep = ultimoPunto >= 0 ? '.' : ultimaComa >= 0 ? ',' : '';
+  if (!sep) return texto;
+  const partes = texto.split(sep);
+  if (partes.some((parte) => parte === '')) return null;
+  const esMiles = partes.slice(1).every((parte) => parte.length === 3);
+  const entero = esMiles ? partes.join('') : partes[0]!;
+  return /^\d+$/.test(entero) ? entero : null;
 }
 
 export function parseAjuste(raw: string): number | null | undefined {

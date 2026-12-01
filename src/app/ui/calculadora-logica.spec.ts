@@ -2,6 +2,7 @@ import {
   borrarUltimo,
   evaluar,
   formatearNumero,
+  textoParaCopiar,
   pulsarDigito,
   pulsarOperador,
   pulsarPunto,
@@ -43,6 +44,8 @@ describe('calculadora', () => {
     expect(borrarUltimo(['12'])).toEqual(['1']);
     expect(borrarUltimo(['1'])).toEqual([]);
     expect(formatearNumero(2.5)).toBe('2.5');
+    expect(textoParaCopiar(12368)).toBe('12368');
+    expect(textoParaCopiar(12.5)).toBe('12.5');
   });
 
   it('empieza de cero después del igual y sigue si llega un operador', () => {

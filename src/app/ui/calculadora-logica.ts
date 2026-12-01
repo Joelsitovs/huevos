@@ -110,6 +110,13 @@ export function formatearNumero(valor: number): string {
   return String(Math.round(valor * 1e8) / 1e8);
 }
 
+/** Entero plano, sin separadores, para pegarlo en un campo de conteo. */
+export function textoParaCopiar(valor: number): string {
+  if (!Number.isFinite(valor)) return '';
+  const redondeado = Math.round(valor * 1e8) / 1e8;
+  return Number.isInteger(redondeado) ? String(Math.trunc(redondeado)) : String(redondeado);
+}
+
 export function textoExpresion(tokens: readonly string[]): string {
   return tokens.join(' ');
 }
