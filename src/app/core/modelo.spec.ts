@@ -1,7 +1,19 @@
 import { firebaseConfigValida } from './firebase-config';
 import { mensajeError } from './mensaje-error';
 import { environment } from '../../environments/environment';
-import { anotarResponsable, fechaAnterior, horaBloqueada, hoyISO, normalizarDia, normalizarNaves, parseAjuste, parseConteo } from './modelo';
+import {
+  anotarResponsable,
+  fechaAnterior,
+  historialDesdeTexto,
+  horaBloqueada,
+  hoyISO,
+  normalizarDia,
+  normalizarNaves,
+  parseAjuste,
+  parseConteo,
+  registrarResponsable,
+  textoResponsables,
+} from './modelo';
 
 describe('entradas', () => {
   it('acepta enteros y rechaza texto a medias', () => {
@@ -43,6 +55,34 @@ describe('entradas', () => {
     expect(anotarResponsable('Joel / María', 'María')).toBe('Joel / María');
     expect(anotarResponsable('', 'María')).toBe('María');
   });
+
+  it('acumula el historial y no pisa al responsable original', () => {
+    const primero = registrarResponsable([], '', 'Joel', 'registro', '2026-12-01T07:12:00.000Z');
+    expect(primero?.responsable).toBe('Joel');
+    expect(primero?.historial).toEqual([
+      { nombre: 'Joel', accion: 'registro', en: '2026-12-01T07:12:00.000Z' },
+    ]);
+
+    const repetido = registrarResponsable(primero!.historial, primero!.responsable, 'Luis', 'registro');
+    expect(repetido).toBeNull();
+
+    const despues = registrarResponsable(
+      primero!.historial,
+      primero!.responsable,
+      'María',
+      'desbloqueo',
+      '2026-12-01T09:05:00.000Z',
+    );
+    expect(despues?.responsable).toBe('Joel / María');
+    expect(despues?.historial.map((entrada) => entrada.nombre)).toEqual(['Joel', 'María']);
+    expect(despues?.historial[0]).toEqual(primero?.historial[0]);
+    expect(despues?.historial[1]?.accion).toBe('desbloqueo');
+    expect(textoResponsables(despues!.historial)).toBe('Joel / María');
+    expect(historialDesdeTexto('Joel / María').map((entrada) => entrada.accion)).toEqual([
+      'registro',
+      'desbloqueo',
+    ]);
+  });
 });
 
 describe('normalizar', () => {
@@ -64,6 +104,30 @@ describe('normalizar', () => {
     expect(dia.naves.nave1.horas['06:00'].suelo).toBeNull();
     expect(dia.naves.nave5.horas['19:00'].totales).toBeNull();
     expect(dia.camara.horas['19:00'].naves.nave1.cantidad).toBeNull();
+  });
+
+  it('recupera el historial antiguo y el guardado en la lista', () => {
+    const dia = normalizarDia('2026-12-01', {
+      camara: {
+        horas: {
+          '06:00': {
+            responsableCamara: 'Ana / Luis',
+            naves: {
+              nave1: {
+                responsable: 'Joel',
+                historial: [{ nombre: 'Joel', accion: 'registro', en: '2026-12-01T07:12:00.000Z' }],
+              },
+            },
+          },
+        },
+      },
+    });
+
+    expect(dia.camara.horas['06:00'].historial.map((entrada) => entrada.nombre)).toEqual(['Ana', 'Luis']);
+    expect(dia.camara.horas['06:00'].naves.nave1.historial).toEqual([
+      { nombre: 'Joel', accion: 'registro', en: '2026-12-01T07:12:00.000Z' },
+    ]);
+    expect(dia.camara.horas['07:00'].naves.nave1.historial).toEqual([]);
   });
 
   it('conserva los nombres editados y repone los que faltan', () => {

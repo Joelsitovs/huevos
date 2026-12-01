@@ -75,10 +75,23 @@ describe('ProduccionService', () => {
     expect(svc.dia().camara.horas['11:00'].naves.nave1.responsable).toBe('Pedro');
     expect(svc.dia().camara.horas['11:00'].responsableCamara).toBe('');
 
+    expect(aLas10.naves.nave1.historial.map((entrada) => entrada.accion)).toEqual(['registro']);
+    expect(aLas10.historial[0]?.nombre).toBe('Joel');
+
     svc.anotarDesbloqueoNave('nave1', '10:00', 'María');
-    expect(svc.dia().camara.horas['10:00'].naves.nave1.responsable).toBe('Ana / María');
+    const trasMaria = svc.dia().camara.horas['10:00'].naves.nave1;
+    expect(trasMaria.responsable).toBe('Ana / María');
+    expect(trasMaria.historial.map((entrada) => entrada.nombre)).toEqual(['Ana', 'María']);
+    expect(trasMaria.historial[0]?.accion).toBe('registro');
+    expect(trasMaria.historial[1]?.accion).toBe('desbloqueo');
+    expect(trasMaria.historial[0]?.en).not.toBe('');
+
     svc.anotarDesbloqueoCamara('11:00', 'Luis');
-    expect(svc.dia().camara.horas['11:00'].naves.nave1.responsable).toBe('Pedro / Luis');
-    expect(svc.dia().camara.horas['11:00'].responsableCamara).toBe('Luis');
+    const aLas11 = svc.dia().camara.horas['11:00'];
+    expect(aLas11.naves.nave1.responsable).toBe('Pedro / Luis');
+    expect(aLas11.naves.nave1.historial.map((entrada) => entrada.nombre)).toEqual(['Pedro', 'Luis']);
+    expect(aLas11.responsableCamara).toBe('Luis');
+    expect(aLas11.historial[0]?.accion).toBe('registro');
+    expect(aLas11.naves.nave2.historial[0]?.nombre).toBe('Luis');
   });
 });

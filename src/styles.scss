@@ -996,6 +996,49 @@ app-responsable {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 750;
+  color: var(--tinta);
+}
+
+.responsable-hora {
+  color: var(--suave);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.historial {
+  margin: 0.05rem 0 0;
+}
+
+.historial summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 28px;
+  color: var(--granja);
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.historial summary::-webkit-details-marker {
+  display: none;
+}
+
+.historial ol {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historial li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  color: var(--suave);
+  font-size: 0.78rem;
 }
 
 .hora-bloqueo {

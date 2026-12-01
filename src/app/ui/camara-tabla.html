@@ -19,6 +19,7 @@
       </article>
       <app-responsable
         [valor]="fila.responsableCamara"
+        [historial]="dia().camara.horas[fila.hora].historial"
         [clave]="fila.hora"
         [bloqueada]="bloqueada()"
         etiqueta="Responsable de cámara"
@@ -42,6 +43,7 @@
           </div>
           <app-responsable
             [valor]="fila.naves[nave.id].responsable"
+            [historial]="dia().camara.horas[fila.hora].naves[nave.id].historial"
             [clave]="fila.hora + nave.id"
             [bloqueada]="bloqueada()"
             etiqueta="Responsable"

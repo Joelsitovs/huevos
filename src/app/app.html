@@ -253,6 +253,7 @@
           [horas]="svc.dia().naves[nave.id].horas"
           [hora]="hora()"
           [responsable]="svc.dia().camara.horas[hora()].naves[nave.id].responsable"
+          [historial]="svc.dia().camara.horas[hora()].naves[nave.id].historial"
           [bloqueada]="horaPasada() && claveDesbloqueo() !== claveVista()"
           (cambio)="svc.actualizarConteo(nave.id, $event.hora, $event.campo, $event.valor)"
           (fijarResponsable)="svc.actualizarResponsableNave(nave.id, hora(), $event)"
