@@ -11,6 +11,7 @@ export class ResponsableCampo {
   readonly etiqueta = input('Responsable');
   /** Cambia al pasar de hora o de nave, para no arrastrar lo que aún no se ha fijado. */
   readonly clave = input('');
+  readonly bloqueada = input(false);
   readonly fijado = output<string>();
 
   protected readonly borrador = signal('');

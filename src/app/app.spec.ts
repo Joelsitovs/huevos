@@ -51,7 +51,8 @@ describe('App', () => {
     fixture.detectChanges();
     expect(camara.getAttribute('aria-selected')).toBe('true');
     expect(compiled.textContent).toContain('Herramientas');
-    expect(compiled.textContent).toContain('Exportar CSV');
+    expect(compiled.textContent).toContain('CSV de esta nave');
+    expect(compiled.textContent).toContain('CSV de las 4 naves');
     expect(compiled.textContent).toContain('Imprimir');
   });
 });

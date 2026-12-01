@@ -20,6 +20,7 @@
       <app-responsable
         [valor]="fila.responsableCamara"
         [clave]="fila.hora"
+        [bloqueada]="bloqueada()"
         etiqueta="Responsable de cámara"
         (fijado)="responsableCamara.emit({ hora: fila.hora, valor: $event })"
       />
@@ -42,6 +43,7 @@
           <app-responsable
             [valor]="fila.naves[nave.id].responsable"
             [clave]="fila.hora + nave.id"
+            [bloqueada]="bloqueada()"
             etiqueta="Responsable"
             (fijado)="responsable.emit({ hora: fila.hora, naveId: nave.id, valor: $event })"
           />
@@ -81,6 +83,7 @@
               inputmode="numeric"
               autocomplete="off"
               [attr.aria-label]="'Recuento de cámara ' + fila.hora"
+              [disabled]="bloqueada()"
               (appValorChange)="alRecuento(fila.hora, $event)"
             />
           </label>
@@ -128,6 +131,7 @@
                 type="button"
                 class="btn-ajustar"
                 [attr.aria-label]="'Ajustar ' + textoDiferenciaCorta(cruce().diferencia) + ' en ' + nombreNave(nave.id)"
+                [disabled]="bloqueada()"
                 (click)="aplicar.emit({ hora: fila.hora, naveId: nave.id })"
               >
                 Ajustar {{ textoDiferenciaCorta(cruce().diferencia) }}
@@ -137,6 +141,7 @@
               <button
                 type="button"
                 class="enlace"
+                [disabled]="bloqueada()"
                 (click)="ajusteNave.emit({ hora: fila.hora, naveId: nave.id, valor: null })"
               >
                 Quitar {{ formatoConSigno(fila.naves[nave.id].ajuste) }}
@@ -169,6 +174,7 @@
                   inputmode="text"
                   autocomplete="off"
                   [attr.aria-label]="'Ajuste ' + fila.hora + ' ' + nombreNave(nave.id)"
+                  [disabled]="bloqueada()"
                   (appValorChange)="alAjusteNave(fila.hora, nave.id, $event)"
                 />
               </label>
@@ -177,7 +183,7 @@
         }
       </div>
       @if (cruce().naves.some((nave) => nave.id && fila.naves[nave.id].ajuste)) {
-        <button type="button" class="enlace deshacer" (click)="quitarAjustes.emit(fila.hora)">
+        <button type="button" class="enlace deshacer" [disabled]="bloqueada()" (click)="quitarAjustes.emit(fila.hora)">
           Deshacer ajustes de esta hora
         </button>
       }

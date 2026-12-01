@@ -11,7 +11,7 @@
     <span class="responsable-nombre">{{ valor() }}</span>
     <span class="responsable-pill">Bloqueado</span>
   </p>
-} @else {
+} @else if (!bloqueada()) {
   <form class="responsable-form" (submit)="confirmar($event)">
     <label>
       {{ etiqueta() }}
@@ -26,4 +26,6 @@
     </label>
     <button type="submit" [disabled]="!borrador().trim()">Fijar</button>
   </form>
+} @else {
+  <p class="nota">Sin registrar</p>
 }

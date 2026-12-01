@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 
 import { resumenDia } from './core/calculos';
-import { construirCsv, nombreCsv } from './core/csv';
+import { construirCsvNave, nombreCsvNave } from './core/csv';
 import {
   fechaLarga,
   HORAS,
@@ -19,6 +19,7 @@ import {
   calcularConteo,
   NAVE_IDS,
   esHora,
+  horaBloqueada,
   type Hora,
   type NaveId,
 } from './core/modelo';
@@ -45,6 +46,9 @@ export class App {
   protected readonly fechaTexto = computed(() => fechaLarga(this.svc.fecha()));
   protected readonly horasConDatos = computed(() => horasMarcadas(this.vista(), this.svc.dia()));
   protected readonly resumen = computed(() => resumenDia(this.svc.dia()));
+  protected readonly pidiendoClave = signal<string | null>(null);
+  protected readonly nombreDesbloqueo = signal('');
+  protected readonly claveDesbloqueo = signal<string | null>(null);
   private readonly cierreSelect = viewChild<ElementRef<HTMLSelectElement>>('cierre');
 
   constructor() {
@@ -83,13 +87,38 @@ export class App {
     input.value = this.svc.naves().find((nave) => nave.id === id)?.nombre ?? '';
   }
 
-  protected exportar(): void {
-    const csv = construirCsv(this.svc.dia(), this.svc.naves());
+  protected naveAbierta(): NaveId | null {
+    const vista = this.vista();
+    return vista === 'camara' || vista === 'resumen' ? null : vista;
+  }
+
+  protected ponerLote(event: Event): void {
+    this.svc.setLote((event.target as HTMLInputElement).value);
+  }
+
+  protected ponerPeriodo(event: Event): void {
+    this.svc.setPeriodo((event.target as HTMLInputElement).value);
+  }
+
+  protected exportarNave(): void {
+    const id = this.naveAbierta();
+    const nave = this.svc.naves().find((item) => item.id === id);
+    if (!nave) return;
+    this.descargarCsv(construirCsvNave(this.svc.dia(), nave), nombreCsvNave(this.svc.fecha(), nave.nombre));
+  }
+
+  protected exportarNaves(): void {
+    for (const nave of this.svc.naves()) {
+      this.descargarCsv(construirCsvNave(this.svc.dia(), nave), nombreCsvNave(this.svc.fecha(), nave.nombre));
+    }
+  }
+
+  private descargarCsv(csv: string, nombre: string): void {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const enlace = document.createElement('a');
     enlace.href = url;
-    enlace.download = nombreCsv(this.svc.fecha());
+    enlace.download = nombre;
     enlace.click();
     URL.revokeObjectURL(url);
   }
@@ -111,6 +140,55 @@ export class App {
 
   protected esUltima(): boolean {
     return this.hora() === HORAS[HORAS.length - 1];
+  }
+
+  protected claveVista(): string {
+    return `${this.svc.fecha()}|${this.hora()}|${this.vista()}`;
+  }
+
+  protected horaPasada(): boolean {
+    return this.vista() !== 'resumen' && horaBloqueada(this.svc.fecha(), this.hora());
+  }
+
+  protected horaDesbloqueada(): boolean {
+    return this.claveDesbloqueo() === this.claveVista();
+  }
+
+  protected horaEstaBloqueada(): boolean {
+    return this.horaPasada() && !this.horaDesbloqueada();
+  }
+
+  protected pidiendoDesbloqueo(): boolean {
+    return this.pidiendoClave() === this.claveVista();
+  }
+
+  protected pedirDesbloqueo(): void {
+    this.nombreDesbloqueo.set(this.svc.nombre());
+    this.pidiendoClave.set(this.claveVista());
+  }
+
+  protected cancelarDesbloqueo(): void {
+    this.pidiendoClave.set(null);
+  }
+
+  protected escribirDesbloqueo(event: Event): void {
+    this.nombreDesbloqueo.set((event.target as HTMLInputElement).value);
+  }
+
+  protected confirmarDesbloqueo(event: Event): void {
+    event.preventDefault();
+    const nombre = this.nombreDesbloqueo().trim().slice(0, 40);
+    if (!nombre) return;
+    const vista = this.vista();
+    if (vista === 'camara') this.svc.anotarDesbloqueoCamara(this.hora(), nombre);
+    else if (vista !== 'resumen') this.svc.anotarDesbloqueoNave(vista, this.hora(), nombre);
+    this.claveDesbloqueo.set(this.claveVista());
+    this.pidiendoClave.set(null);
+  }
+
+  protected bloquearDeNuevo(): void {
+    this.claveDesbloqueo.set(null);
+    this.pidiendoClave.set(null);
   }
 }
 

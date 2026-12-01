@@ -40,6 +40,7 @@
               inputmode="numeric"
               autocomplete="off"
               [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
+              [disabled]="bloqueada()"
               (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
             />
           </label>
@@ -49,6 +50,7 @@
     <app-responsable
       [valor]="responsable()"
       [clave]="fila.hora"
+      [bloqueada]="bloqueada()"
       etiqueta="Responsable de esta hora"
       (fijado)="fijarResponsable.emit($event)"
     />

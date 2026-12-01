@@ -304,6 +304,13 @@ button:active {
   margin: 0.7rem 0 0.4rem;
 }
 
+.planilla-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
 .herramientas .acciones {
   margin-top: 0.35rem;
 }
@@ -973,6 +980,53 @@ app-responsable {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 750;
+}
+
+.hora-bloqueo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.7rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  background: #fff8f3;
+  box-shadow: var(--sombra);
+}
+
+.hora-bloqueo p {
+  margin: 0;
+  font-weight: 750;
+}
+
+.desbloqueo-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.desbloqueo-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 10rem;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.desbloqueo-form .entrada {
+  min-height: 44px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: white;
+  padding: 0 0.7rem;
 }
 
 .responsable-pill {

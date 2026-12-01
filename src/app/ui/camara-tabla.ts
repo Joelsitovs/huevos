@@ -25,6 +25,7 @@ export class CamaraTabla {
   readonly naves = input.required<NaveConfig[]>();
   readonly fechaTexto = input.required<string>();
   readonly hora = input<Hora>('06:00');
+  readonly bloqueada = input(false);
 
   readonly cantidad = output<{ hora: Hora; naveId: NaveId; valor: number | null }>();
   readonly responsable = output<{ hora: Hora; naveId: NaveId; valor: string }>();

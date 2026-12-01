@@ -67,8 +67,30 @@
   <details class="panel herramientas no-imprimir">
     <summary>Herramientas</summary>
     <div class="acciones">
-      <button type="button" (click)="exportar()">Exportar CSV</button>
+      <button type="button" (click)="exportarNave()" [disabled]="!naveAbierta()">CSV de esta nave</button>
+      <button type="button" (click)="exportarNaves()">CSV de las 4 naves</button>
       <button type="button" (click)="imprimir()">Imprimir</button>
+    </div>
+    <p class="nota">Una planilla por nave, como el papel.</p>
+    <div class="planilla-meta">
+      <label class="campo">
+        Lote
+        <input
+          [value]="svc.dia().lote"
+          maxlength="40"
+          autocomplete="off"
+          (change)="ponerLote($event)"
+        />
+      </label>
+      <label class="campo">
+        Periodo
+        <input
+          [value]="svc.dia().periodo"
+          maxlength="40"
+          autocomplete="off"
+          (change)="ponerPeriodo($event)"
+        />
+      </label>
     </div>
     <p class="eyebrow herramientas-titulo">Nombres de las naves</p>
     <div class="nombres-grid">
@@ -167,6 +189,38 @@
     </div>
   </nav>
 
+  @if (horaPasada()) {
+    <section class="hora-bloqueo no-imprimir" aria-label="Bloqueo de la hora">
+      @if (claveDesbloqueo() !== claveVista()) {
+        @if (pidiendoClave() !== claveVista()) {
+          <p>Esta hora ya pasó.</p>
+          <button type="button" (click)="pedirDesbloqueo()">
+            <span class="candado" aria-hidden="true">🔒</span>
+            Desbloquear
+          </button>
+        } @else {
+          <form class="desbloqueo-form" (submit)="confirmarDesbloqueo($event)">
+            <label>
+              Quién desbloquea
+              <input
+                class="entrada"
+                [value]="nombreDesbloqueo()"
+                maxlength="40"
+                autocomplete="name"
+                (input)="escribirDesbloqueo($event)"
+              />
+            </label>
+            <button type="submit" [disabled]="!nombreDesbloqueo().trim()">Confirmar</button>
+            <button type="button" class="enlace" (click)="cancelarDesbloqueo()">Cancelar</button>
+          </form>
+        }
+      } @else {
+        <p>Hora desbloqueada para corregir.</p>
+        <button type="button" (click)="bloquearDeNuevo()">Bloquear</button>
+      }
+    </section>
+  }
+
   <main id="planilla">
     @for (nave of svc.naves(); track nave.id) {
       <section class="vista" [class.activa]="vista() === nave.id">
@@ -178,6 +232,7 @@
           [horas]="svc.dia().naves[nave.id].horas"
           [hora]="hora()"
           [responsable]="svc.dia().camara.horas[hora()].naves[nave.id].responsable"
+          [bloqueada]="horaPasada() && claveDesbloqueo() !== claveVista()"
           (cambio)="svc.actualizarConteo(nave.id, $event.hora, $event.campo, $event.valor)"
           (fijarResponsable)="svc.actualizarResponsableNave(nave.id, hora(), $event)"
         />
@@ -189,6 +244,7 @@
         [naves]="svc.naves()"
         [fechaTexto]="fechaTexto()"
         [hora]="hora()"
+        [bloqueada]="horaPasada() && claveDesbloqueo() !== claveVista()"
         (cantidad)="svc.actualizarCantidad($event.naveId, $event.hora, $event.valor)"
         (responsable)="svc.actualizarResponsableNave($event.naveId, $event.hora, $event.valor)"
         (responsableCamara)="svc.actualizarResponsableCamara($event.hora, $event.valor)"

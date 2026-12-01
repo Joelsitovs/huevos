@@ -74,5 +74,11 @@ describe('ProduccionService', () => {
     expect(aLas10.responsableCamara).toBe('Joel');
     expect(svc.dia().camara.horas['11:00'].naves.nave1.responsable).toBe('Pedro');
     expect(svc.dia().camara.horas['11:00'].responsableCamara).toBe('');
+
+    svc.anotarDesbloqueoNave('nave1', '10:00', 'María');
+    expect(svc.dia().camara.horas['10:00'].naves.nave1.responsable).toBe('Ana / María');
+    svc.anotarDesbloqueoCamara('11:00', 'Luis');
+    expect(svc.dia().camara.horas['11:00'].naves.nave1.responsable).toBe('Pedro / Luis');
+    expect(svc.dia().camara.horas['11:00'].responsableCamara).toBe('Luis');
   });
 });
