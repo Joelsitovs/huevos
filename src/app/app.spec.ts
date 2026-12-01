@@ -41,5 +41,17 @@ describe('App', () => {
     expect(otra.classList.contains('activa')).toBe(true);
     expect(activa.classList.contains('activa')).toBe(false);
     expect(compiled.querySelector('.reloj-hora strong')?.textContent).toBe(otra.textContent?.trim() + ':00');
+
+    expect(compiled.querySelectorAll('.secciones-naves button')).toHaveLength(4);
+    expect(compiled.querySelector('.secciones')?.scrollWidth).toBe(compiled.querySelector('.secciones')?.clientWidth);
+    const camara = [...compiled.querySelectorAll('.secciones button')].find((boton) =>
+      boton.textContent?.includes('Cámara'),
+    ) as HTMLButtonElement;
+    camara.click();
+    fixture.detectChanges();
+    expect(camara.getAttribute('aria-selected')).toBe('true');
+    expect(compiled.textContent).toContain('Herramientas');
+    expect(compiled.textContent).toContain('Exportar CSV');
+    expect(compiled.textContent).toContain('Imprimir');
   });
 });

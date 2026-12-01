@@ -64,13 +64,13 @@ button,
 }
 
 .enlace {
-  margin-top: 0.35rem;
-  min-height: 32px;
+  margin-top: 0.1rem;
+  min-height: 28px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--granja);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .app {
@@ -105,7 +105,7 @@ h4 {
 }
 
 h1 {
-  font-size: 1.7rem;
+  font-size: 1.35rem;
   line-height: 1.1;
 }
 h2 {
@@ -148,35 +148,42 @@ h3 {
 
 .top {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: flex-start;
-  margin-bottom: 1rem;
+  margin-bottom: 0.65rem;
 }
 
 .marca {
   display: flex;
-  gap: 0.8rem;
+  gap: 0.65rem;
   align-items: center;
+  min-width: 0;
+}
+.marca-texto {
+  min-width: 0;
+}
+.marca-fila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.55rem;
 }
 .logo {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   flex: 0 0 auto;
 }
 
 .estado {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.35rem;
   margin: 0;
-  min-height: 36px;
-  padding: 0.35rem 0.75rem;
+  min-height: 26px;
+  padding: 0.1rem 0.55rem;
   border-radius: 999px;
   background: #efeae2;
   color: var(--suave);
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 
@@ -219,10 +226,15 @@ h3 {
 
 .toolbar {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  grid-template-columns: 1.25fr 0.85fr;
+  gap: 0.55rem;
   align-items: end;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.55rem;
+  padding: 0.6rem 0.65rem 0.7rem;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
 }
 
 .campo {
@@ -279,9 +291,21 @@ button:active {
   background: var(--tarjeta);
   border: 1px solid var(--linea);
   border-radius: 14px;
-  padding: 0.35rem 0.9rem 0.8rem;
-  margin-bottom: 0.8rem;
+  padding: 0.15rem 0.85rem 0.15rem;
+  margin-bottom: 0.55rem;
   box-shadow: var(--sombra);
+}
+
+.herramientas[open] {
+  padding-bottom: 0.8rem;
+}
+
+.herramientas-titulo {
+  margin: 0.7rem 0 0.4rem;
+}
+
+.herramientas .acciones {
+  margin-top: 0.35rem;
 }
 
 .panel summary {
@@ -298,25 +322,51 @@ button:active {
   gap: 0.7rem;
 }
 
-.tabs {
-  display: flex;
+.secciones {
+  display: grid;
   gap: 0.4rem;
-  overflow-x: auto;
-  padding-bottom: 0.45rem;
-  margin: 0.2rem 0 0.6rem;
-  scroll-snap-type: x proximity;
+  margin: 0 0 0.7rem;
+  padding: 0.45rem;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
 }
 
-.tabs button {
-  scroll-snap-align: start;
-  flex: 0 0 auto;
-  background: transparent;
+.secciones-naves,
+.secciones-otras {
+  display: grid;
+  gap: 0.35rem;
 }
 
-.tabs button.activa {
+.secciones-naves {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.secciones-otras {
+  grid-template-columns: 1fr 1fr;
+}
+
+.secciones button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.2rem 0.35rem;
+  border-radius: 12px;
+  border-color: var(--linea);
+  background: white;
+  color: var(--suave);
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.secciones button.activa,
+.secciones button.activa:hover {
   background: var(--granja);
-  color: white;
   border-color: var(--granja);
+  color: white;
+  box-shadow: 0 0 0 3px rgb(31 107 74 / 18%);
 }
 
 .vista {
@@ -1290,11 +1340,11 @@ table.planilla {
 }
 
 @media (min-width: 720px) {
-  .toolbar {
-    grid-template-columns: 190px 140px 1fr;
-  }
-  .acciones {
-    justify-content: flex-end;
+  .toolbar,
+  .reloj,
+  .secciones,
+  .herramientas {
+    max-width: 34rem;
   }
   .nombres-grid,
   .pcts,
@@ -1309,9 +1359,6 @@ table.planilla {
   }
   .chips {
     grid-template-columns: repeat(4, 1fr);
-  }
-  .reloj {
-    max-width: 34rem;
   }
   .resumen-hero {
     justify-content: flex-start;
@@ -1331,16 +1378,8 @@ table.planilla {
   }
 }
 
-@media (max-width: 719px) {
-  .top {
-    flex-direction: column;
-  }
-  .acciones {
-    grid-column: 1 / -1;
-  }
-  .acciones button {
-    flex: 1;
-  }
+.herramientas .acciones button {
+  flex: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
