@@ -62,11 +62,11 @@
     <button
       type="button"
       role="tab"
-      [attr.aria-selected]="alcance() === 'cierre'"
-      [class.activa]="alcance() === 'cierre'"
-      (click)="alcance.set('cierre')"
+      [attr.aria-selected]="alcance() === 'hora'"
+      [class.activa]="alcance() === 'hora'"
+      (click)="alcance.set('hora')"
     >
-      Hasta {{ horaCierre() }}
+      Hasta {{ hora() }}
     </button>
     <button
       type="button"
