@@ -823,6 +823,136 @@ table.planilla {
   font-size: 0.92rem;
 }
 
+.resumen-nave {
+  margin-top: 0.75rem;
+  padding: 0.8rem 0.75rem 0.9rem;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+}
+
+.alcance {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 14px;
+  background: #f7f3ea;
+}
+
+.alcance button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+
+.alcance button.activa {
+  background: white;
+  color: var(--granja-oscura);
+  box-shadow: var(--sombra);
+}
+
+.alcance button:hover,
+.alcance button.activa:hover {
+  background: white;
+}
+
+.resumen-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.8rem;
+}
+
+.resumen-nave .cifra {
+  font-size: 2.15rem;
+  line-height: 1;
+  color: var(--granja-oscura);
+}
+
+.porcentaje {
+  flex: 1;
+  min-width: 6.5rem;
+  max-width: 11rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.barra {
+  width: 100%;
+  height: 8px;
+  margin-top: 0.45rem;
+  border-radius: 999px;
+  background: #efeae2;
+  overflow: hidden;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--granja);
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.chip {
+  min-width: 0;
+  padding: 0.5rem 0.6rem 0.55rem;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: #fbf7f0;
+}
+
+.chip span,
+.chip small {
+  display: block;
+  color: var(--suave);
+}
+
+.chip span {
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chip strong {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.chip small {
+  font-size: 0.75rem;
+}
+
+.chip-bueno {
+  background: var(--ok-fondo);
+  border-color: #b7e4c7;
+}
+
+.chip-bueno strong {
+  color: var(--ok);
+}
+
+.chip-total strong {
+  color: var(--granja-oscura);
+}
+
 .ancho-campo {
   margin-top: 0.8rem;
 }
@@ -1122,6 +1252,16 @@ table.planilla {
   }
   .ajuste {
     grid-template-columns: 1fr 140px;
+  }
+  .chips {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .resumen-hero {
+    justify-content: flex-start;
+    gap: 2.5rem;
+  }
+  .porcentaje {
+    flex: 0 0 12rem;
   }
   .ajuste .nota {
     grid-column: 1 / -1;
