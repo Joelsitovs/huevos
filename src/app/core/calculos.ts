@@ -288,8 +288,17 @@ function cruceNave(
 }
 
 /**
+ * Stock con el que debe abrir un día.
+ * Si el usuario no lo cambió a mano, es el cierre de ayer; si no hay ayer, 0.
+ */
+export function stockInicial(hoy: DiaProduccion, ayer: DiaProduccion | null): number {
+  if (hoy.stockAyerManual) return hoy.stockAyer ?? 0;
+  return ayer ? stockQueQueda(ayer) : 0;
+}
+
+/**
  * Huevos que deberían seguir en la cámara al cerrar el día:
- * el último recuento físico, o el stock de ayer más lo producido hoy.
+ * el último recuento físico, o el stock de ayer más lo producido y el ajuste del cierre.
  */
 export function stockQueQueda(dia: DiaProduccion): number {
   const filas = filasCamara(dia);

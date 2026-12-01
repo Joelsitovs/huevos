@@ -12,7 +12,7 @@ import {
   leerDiaLocal,
   leerNombreLocal,
 } from './local';
-import { cruceCamara, stockQueQueda } from './calculos';
+import { cruceCamara, stockInicial } from './calculos';
 import { mensajeError } from './mensaje-error';
 import {
   NAVE_IDS,
@@ -133,8 +133,8 @@ export class ProduccionService {
 
   setStockAyer(valor: number | null): void {
     const stock = valor == null ? 0 : valor;
-    if (this.dia().stockAyer === stock) return;
-    this.editarDia((dia) => ({ ...dia, stockAyer: stock }));
+    if (this.dia().stockAyer === stock && this.dia().stockAyerManual) return;
+    this.editarDia((dia) => ({ ...dia, stockAyer: stock, stockAyerManual: true }));
   }
 
   setRecuentoReal(hora: Hora, valor: number | null): void {
@@ -446,19 +446,22 @@ export class ProduccionService {
   }
 
   private async asegurarStockAyer(fecha: string): Promise<void> {
-    if (this.fecha() !== fecha || this.dia().stockAyer != null) return;
-    let stock = 0;
+    if (this.fecha() !== fecha || this.dia().stockAyerManual) return;
+    const anterior = fechaAnterior(fecha);
+    let ayer: ReturnType<typeof normalizarDia> | null = null;
     if (this.db && this.fs) {
       try {
-        const snap = await this.fs.getDoc(this.fs.doc(this.db, 'produccionDiaria', fechaAnterior(fecha)));
-        if (snap.exists()) stock = stockQueQueda(normalizarDia(fechaAnterior(fecha), snap.data()));
+        const snap = await this.fs.getDoc(this.fs.doc(this.db, 'produccionDiaria', anterior));
+        if (snap.exists()) ayer = normalizarDia(anterior, snap.data());
       } catch (error) {
         console.error(error);
         return;
       }
     }
-    if (this.fecha() !== fecha || this.dia().stockAyer != null) return;
-    this.setStockAyer(stock);
+    if (this.fecha() !== fecha || this.dia().stockAyerManual) return;
+    const stock = stockInicial(this.dia(), ayer);
+    if (this.dia().stockAyer === stock) return;
+    this.editarDia((dia) => ({ ...dia, stockAyer: stock, stockAyerManual: false }));
   }
 
   private escucharDia(fecha: string): void {
