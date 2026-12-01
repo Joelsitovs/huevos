@@ -32,6 +32,17 @@ describe('CamaraTabla recuento', () => {
     return fixture;
   }
 
+  it('resume el acumulado de cámara y lo que entra en esa hora', async () => {
+    const fixture = await montar();
+    const cifras = [...fixture.nativeElement.querySelectorAll('.camara-resumen .kpi strong')].map((nodo) =>
+      (nodo as HTMLElement).textContent?.trim(),
+    );
+
+    expect(cifras).toEqual(['400', '400']);
+    expect(fixture.nativeElement.querySelectorAll('.nave-camara')).toHaveLength(4);
+    expect(fixture.nativeElement.textContent).toContain('Total de cámara');
+  });
+
   it('muestra los tres indicadores y la pastilla gris si aún no hay recuento', async () => {
     const fixture = await montar();
     const texto = fixture.nativeElement.textContent as string;
