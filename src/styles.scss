@@ -912,13 +912,96 @@ table.planilla {
   color: var(--suave);
 }
 
-.hora-panel .entrada {
+.hora-panel .entrada,
+.camara-vista .entrada,
+.cierre-dia .entrada {
   border: 1px solid var(--linea);
   background: white;
   border-radius: 12px;
   text-align: left;
   min-height: 48px;
   padding: 0 0.75rem;
+}
+
+.camara-resumen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  background: white;
+  box-shadow: var(--sombra);
+}
+
+.camara-resumen .campo {
+  grid-column: 1 / -1;
+}
+
+.naves-camara {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+
+.nave-camara {
+  min-width: 0;
+  padding: 0.65rem 0.65rem 0.7rem;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: var(--tarjeta);
+  box-shadow: var(--sombra);
+}
+
+.nave-camara h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.nave-cifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.nave-cifras p {
+  margin: 0;
+}
+
+.nave-cifras span,
+.nave-camara label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.nave-cifras strong {
+  display: block;
+  margin-top: 0.05rem;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--granja-oscura);
+}
+
+.nave-camara label {
+  margin-top: 0.45rem;
+}
+
+.cierre-dia {
+  display: block;
+}
+
+.cierre-kpis {
+  margin-top: 0.75rem;
 }
 
 .resumen-linea {
@@ -1176,7 +1259,7 @@ table.planilla {
   color: #6b645b;
 }
 
-.hora-panel .entrada-recuento {
+.entrada.entrada-recuento {
   margin-top: 0.2rem;
   min-height: 56px;
   padding: 0 0.25rem;

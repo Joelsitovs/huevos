@@ -1,45 +1,66 @@
 <header class="seccion-cabecera pantalla">
-  <div>
-    <p class="eyebrow">Desinfección</p>
-    <h2>Control de huevos para desinfectar</h2>
-    <p class="nota">{{ fechaTexto() }} · la cantidad son los huevos buenos y el subtotal se suma solo</p>
-  </div>
+  <p class="eyebrow">Desinfección · {{ fechaTexto() }}</p>
+  <h2>Cámara</h2>
 </header>
 
 @if (fila(); as fila) {
-  <article class="hora-panel pantalla">
-    <div class="resultado-hora">
-      <div>
-        <p class="eyebrow">{{ fila.hora }}</p>
-        <p class="cifra">{{ formatoNumero(fila.totales) }}</p>
-        <p class="nota">TOTALES de la cámara</p>
-      </div>
+  @let entradas = entradasHora(fila);
+  <div class="camara-vista pantalla">
+    <section class="camara-resumen" aria-label="Resumen de la hora">
+      <article class="kpi">
+        <span>Acumulado</span>
+        <strong>{{ formatoNumero(fila.totales) }}</strong>
+        <small>hasta las {{ fila.hora }}</small>
+      </article>
+      <article class="kpi">
+        <span>Esta hora</span>
+        <strong>{{ entradas == null ? '—' : formatoNumero(entradas) }}</strong>
+        <small>huevos buenos</small>
+      </article>
+      <label class="campo">
+        Responsable
+        <input
+          appValor
+          class="entrada entrada-texto"
+          [appValor]="fila.responsableCamara"
+          maxlength="40"
+          autocomplete="off"
+          [attr.aria-label]="fila.hora + ' responsable de cámara'"
+          (appValorChange)="alResponsableCamara(fila.hora, $event)"
+        />
+      </label>
+    </section>
+
+    <div class="naves-camara">
+      @for (nave of naves(); track nave.id) {
+        <article class="nave-camara">
+          <h3>{{ nave.nombre }}</h3>
+          <div class="nave-cifras">
+            <p>
+              <span>Esta hora</span>
+              <strong>{{ textoCantidad(fila.naves[nave.id].cantidad) || '—' }}</strong>
+            </p>
+            <p>
+              <span>Acumulado</span>
+              <strong>{{ formatoNumero(fila.naves[nave.id].subtotal) }}</strong>
+            </p>
+          </div>
+          <label>
+            Responsable
+            <input
+              appValor
+              class="entrada entrada-texto"
+              [appValor]="fila.naves[nave.id].responsable"
+              maxlength="40"
+              autocomplete="off"
+              [attr.aria-label]="fila.hora + ' responsable ' + nave.nombre"
+              (appValorChange)="alResponsable(fila.hora, nave.id, $event)"
+            />
+          </label>
+        </article>
+      }
     </div>
-    @for (nave of naves(); track nave.id) {
-      <section class="nave-mini">
-        <h3>{{ nave.nombre }}</h3>
-        <p class="dato-calc">
-          <span>Esta hora (huevos buenos)</span>
-          <strong>{{ textoCantidad(fila.naves[nave.id].cantidad) || '—' }}</strong>
-        </p>
-        <p class="dato-calc">
-          <span>Subtotal acumulado</span>
-          <strong>{{ formatoNumero(fila.naves[nave.id].subtotal) }}</strong>
-        </p>
-        <label class="ancho">
-          Responsable
-          <input
-            appValor
-            class="entrada entrada-texto"
-            [appValor]="fila.naves[nave.id].responsable"
-            maxlength="40"
-            autocomplete="off"
-            [attr.aria-label]="fila.hora + ' responsable ' + nave.nombre"
-            (appValorChange)="alResponsable(fila.hora, nave.id, $event)"
-          />
-        </label>
-      </section>
-    }
+
     <section
       class="recuento"
       aria-label="Recuento de cámara a esta hora"
@@ -173,19 +194,7 @@
         </button>
       }
     </section>
-    <label class="campo ancho-campo">
-      Responsable de cámara
-      <input
-        appValor
-        class="entrada entrada-texto"
-        [appValor]="fila.responsableCamara"
-        maxlength="40"
-        autocomplete="off"
-        [attr.aria-label]="fila.hora + ' responsable de cámara'"
-        (appValorChange)="alResponsableCamara(fila.hora, $event)"
-      />
-    </label>
-  </article>
+  </div>
 }
 
 <div class="tabla-scroll solo-ancho">
@@ -290,30 +299,46 @@
   </tbody>
 </table>
 
-<section class="ajuste" aria-label="Ajuste del día">
-  <div>
-    <p class="eyebrow">Cierre del día</p>
-    <p class="cifra">{{ formatoNumero(total().total) }}</p>
-    @if (total().tieneAjuste) {
-      <p class="ecuacion">{{ ecuacionAjuste(total().bruto, total().ajuste) }}</p>
-    } @else {
-      <p class="nota">TOTALES de las 19:00, sin ajuste manuscrito.</p>
-    }
+<section class="ajuste cierre-dia" aria-label="Ajuste del día">
+  <header class="recuento-cabecera">
+    <div>
+      <p class="eyebrow">Cierre</p>
+      <h3>Total de cámara</h3>
+    </div>
+    <p class="pastilla" [attr.data-estado]="total().tieneAjuste ? 'sobra' : 'ok'">
+      {{ total().tieneAjuste ? formatoConSigno(total().ajuste) : 'Sin ajuste' }}
+    </p>
+  </header>
+  <div class="kpis cierre-kpis">
+    <article class="kpi">
+      <span>Total</span>
+      <strong>{{ formatoNumero(total().total) }}</strong>
+      <small>
+        @if (total().tieneAjuste) {
+          {{ ecuacionAjuste(total().bruto, total().ajuste) }}
+        } @else {
+          hasta las 19:00
+        }
+      </small>
+    </article>
+    <article class="kpi kpi-contado">
+      <label>
+        Ajuste
+        <input
+          appValor
+          class="entrada entrada-recuento"
+          [appValor]="dia().ajuste"
+          [appSeleccionar]="true"
+          inputmode="text"
+          autocomplete="off"
+          aria-describedby="ayuda-ajuste"
+          (appValorChange)="alAjuste($event)"
+        />
+      </label>
+      <small>suma o resta</small>
+    </article>
   </div>
-  <label class="campo">
-    Ajuste
-    <input
-      appValor
-      class="entrada entrada-ajuste"
-      [appValor]="dia().ajuste"
-      [appSeleccionar]="true"
-      inputmode="text"
-      autocomplete="off"
-      aria-describedby="ayuda-ajuste"
-      (appValorChange)="alAjuste($event)"
-    />
-  </label>
-  <p id="ayuda-ajuste" class="nota">
-    Opcional. Por ejemplo 60 para sumar, o −60 para restar, al total de la cámara.
+  <p id="ayuda-ajuste" class="sr-only">
+    Opcional. Un número positivo suma y uno negativo resta al total de las 19:00.
   </p>
 </section>

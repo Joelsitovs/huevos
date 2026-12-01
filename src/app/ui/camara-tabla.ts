@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { cruceCamara, filasCamara, totalCamara, type CruceNave } from '../core/calculos';
+import { cruceCamara, filasCamara, totalCamara, type CruceNave, type FilaCamara } from '../core/calculos';
 import { ecuacionAjuste, formatoConSigno, formatoNumero, textoRecuento } from '../core/formato';
 import {
   parseAjuste,
@@ -84,6 +84,19 @@ export class CamaraTabla {
 
   protected nombreNave(id: string): string {
     return this.naves().find((nave) => nave.id === id)?.nombre ?? id;
+  }
+
+  /** Suma de los huevos buenos que entran en cámara en esa hora. */
+  protected entradasHora(fila: FilaCamara): number | null {
+    let suma = 0;
+    let hay = false;
+    for (const nave of this.naves()) {
+      const cantidad = fila.naves[nave.id].cantidad;
+      if (cantidad == null) continue;
+      hay = true;
+      suma += cantidad;
+    }
+    return hay ? suma : null;
   }
 
   protected estadoRecuento(diferencia: number | null): 'vacio' | 'ok' | 'sobra' | 'falta' {
