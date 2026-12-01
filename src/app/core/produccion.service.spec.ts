@@ -15,11 +15,11 @@ describe('ProduccionService', () => {
   it('guarda la planilla del día en el dispositivo', () => {
     const svc = TestBed.inject(ProduccionService);
     svc.setFecha('2026-11-29');
-    svc.actualizarCantidad('nave1', '06:00', 124);
-    svc.actualizarCantidad('nave2', '06:00', 120);
-    svc.actualizarCantidad('nave3', '06:00', 140);
-    svc.actualizarCantidad('nave5', '06:00', 116);
-    svc.actualizarCantidad('nave1', '08:00', 180);
+    svc.actualizarConteo('nave1', '06:00', 'anadidos', 124);
+    svc.actualizarConteo('nave2', '06:00', 'anadidos', 120);
+    svc.actualizarConteo('nave3', '06:00', 'anadidos', 140);
+    svc.actualizarConteo('nave5', '06:00', 'anadidos', 116);
+    svc.actualizarConteo('nave1', '08:00', 'anadidos', 180);
 
     const filas = filasCamara(svc.dia());
     expect(filas[0]?.totales).toBe(500);

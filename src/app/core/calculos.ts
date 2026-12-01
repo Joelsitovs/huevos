@@ -11,6 +11,13 @@ import {
   type NaveId,
 } from './modelo';
 
+/** La cantidad de la cámara es los huevos buenos de esa nave en esa hora. */
+export function cantidadCamara(dia: DiaProduccion, naveId: NaveId, hora: Hora): number | null {
+  const buenos = calcularConteo(dia.naves[naveId].horas[hora]).buenos;
+  if (buenos == null) return null;
+  return Math.max(0, buenos);
+}
+
 export interface SumasConteo {
   suelo: number;
   anadidos: number;
@@ -128,9 +135,10 @@ export function filasCamara(dia: DiaProduccion): FilaCamara[] {
     const naves = {} as Record<NaveId, CeldaCamaraVista>;
     for (const id of NAVE_IDS) {
       const celda = origen.naves[id];
-      acumulado[id] += celda.cantidad ?? 0;
+      const cantidad = cantidadCamara(dia, id, hora);
+      acumulado[id] += cantidad ?? 0;
       naves[id] = {
-        cantidad: celda.cantidad,
+        cantidad,
         responsable: celda.responsable,
         subtotal: acumulado[id],
       };

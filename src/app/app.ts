@@ -16,6 +16,7 @@ import {
   HORAS,
   CAMPOS_ENTRADA,
   ETIQUETA_ESTACION,
+  calcularConteo,
   NAVE_IDS,
   esHora,
   type Hora,
@@ -133,7 +134,9 @@ function horasMarcadas(vista: Vista, dia: ReturnType<ProduccionService['dia']>):
     for (const hora of HORAS) {
       const fila = dia.camara.horas[hora];
       const hayNave = NAVE_IDS.some(
-        (id) => fila.naves[id].cantidad != null || fila.naves[id].responsable.trim() !== '',
+        (id) =>
+          calcularConteo(dia.naves[id].horas[hora]).buenos != null ||
+          fila.naves[id].responsable.trim() !== '',
       );
       if (hayNave || fila.responsableCamara.trim() !== '') marcas.add(hora);
     }

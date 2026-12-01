@@ -151,10 +151,13 @@ export class ProduccionService {
     this.editarDia((dia) => {
       const actual = dia.naves[naveId].horas[hora];
       const siguiente = calcularConteo({ ...actual, [campo]: valor });
+      const cantidad = siguiente.buenos == null ? null : Math.max(0, siguiente.buenos);
+      const celda = dia.camara.horas[hora].naves[naveId];
       if (
         actual[campo] === valor &&
         actual.totales === siguiente.totales &&
-        actual.buenos === siguiente.buenos
+        actual.buenos === siguiente.buenos &&
+        celda.cantidad === cantidad
       ) {
         return dia;
       }
@@ -166,6 +169,18 @@ export class ProduccionService {
             horas: {
               ...dia.naves[naveId].horas,
               [hora]: siguiente,
+            },
+          },
+        },
+        camara: {
+          horas: {
+            ...dia.camara.horas,
+            [hora]: {
+              ...dia.camara.horas[hora],
+              naves: {
+                ...dia.camara.horas[hora].naves,
+                [naveId]: { ...celda, cantidad },
+              },
             },
           },
         },
