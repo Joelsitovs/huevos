@@ -1,113 +1,82 @@
-<header class="seccion-cabecera">
+<header class="seccion-cabecera pantalla">
   <div>
     <p class="eyebrow">Estación</p>
     <h2>{{ nombre() }}</h2>
-    <p class="nota">{{ fechaTexto() }} · de 6:00 a {{ horaFin }}</p>
+    <p class="nota">{{ fechaTexto() }}</p>
   </div>
 </header>
 
-<p class="leyenda">
-  Huevos totales = suelo + añadidos. Huevos buenos = totales − rotos − sucios − chicos − grandes −
-  deformados. Si los desperfectos pasan del total, se avisa.
-</p>
-
-<div class="fichas">
-  @for (fila of vista().filas; track fila.hora) {
-    <article class="ficha" [class.descuadre]="fila.diferencia !== null && fila.diferencia !== 0">
-      <div class="ficha-top">
-        <h3>{{ fila.hora }}</h3>
-        @if (fila.diferencia === null) {
-          <span class="muted">Sin cuadre</span>
-        } @else if (fila.diferencia === 0) {
-          <span class="ok">Cuadra</span>
+@if (fila(); as fila) {
+  <article class="hora-panel pantalla" [class.descuadre]="fila.diferencia !== null && fila.diferencia !== 0">
+    <div class="resultado-hora">
+      <div>
+        <p class="eyebrow">{{ fila.hora }}</p>
+        <p class="cifra">{{ textoCelda(fila.conteo.totales) || '—' }}</p>
+        <p class="nota">Totales · buenos {{ textoCelda(fila.conteo.buenos) || '—' }}</p>
+      </div>
+      @if (fila.diferencia !== null && fila.diferencia !== 0) {
+        <span class="badge">{{ textoDescuadre(fila.diferencia) }}</span>
+      }
+    </div>
+    <div class="rejilla-hora">
+      @for (campo of campos; track campo.clave) {
+        @if (esCalculado(campo.clave)) {
+          <p class="dato-calc">
+            <span>{{ campo.etiqueta }}</span>
+            <strong>{{ textoCelda(fila.conteo[campo.clave]) || '—' }}</strong>
+          </p>
         } @else {
-          <span class="badge">{{ textoDescuadre(fila.diferencia) }}</span>
+          <label>
+            {{ campo.etiqueta }}
+            <input
+              appValor
+              class="entrada"
+              [appValor]="fila.conteo[campo.clave]"
+              [appSeleccionar]="true"
+              inputmode="numeric"
+              autocomplete="off"
+              [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
+              (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
+            />
+          </label>
         }
-      </div>
-      <div class="rejilla">
-        @for (campo of campos; track campo.clave) {
-          @if (esCalculado(campo.clave)) {
-            <p class="dato-calc">
-              <span>{{ campo.etiqueta }}</span>
-              <strong [class.cero]="fila.conteo[campo.clave] === 0">{{
-                textoCelda(fila.conteo[campo.clave])
-              }}</strong>
-            </p>
-          } @else {
-            <label>
-              {{ campo.etiqueta }}
-              <input
-                appValor
-                class="entrada"
-                [appValor]="fila.conteo[campo.clave]"
-                [appSeleccionar]="true"
-                inputmode="numeric"
-                autocomplete="off"
-                [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
-                (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
-              />
-            </label>
-          }
-        }
-      </div>
-    </article>
-  }
-</div>
+      }
+    </div>
+  </article>
+}
+
+<p class="resumen-linea pantalla">
+  Hasta {{ horaCierre() }}: {{ formatoNumero(vista().hastaCierre.totales) }} totales ·
+  {{ formatoNumero(vista().hastaCierre.buenos) }} buenos ({{
+    formatoPorcentaje(vista().hastaCierre.buenos, vista().hastaCierre.totales)
+  }})
+</p>
+<p class="resumen-linea pantalla">
+  Día: {{ formatoNumero(vista().dia.totales) }} totales · {{ formatoNumero(vista().dia.buenos) }}
+  buenos ({{ formatoPorcentaje(vista().dia.buenos, vista().dia.totales) }}) · suelo
+  {{ formatoNumero(vista().dia.suelo) }}
+</p>
 
 <div class="tabla-scroll solo-ancho">
   <table class="planilla">
     <caption class="sr-only">
-      Conteo por hora de
-      {{
-        nombre()
-      }}
+      Conteo por hora de {{ nombre() }}
     </caption>
     <thead>
       <tr>
         <th scope="col">Hora</th>
         @for (campo of campos; track campo.clave) {
-          <th scope="col" [attr.title]="campo.etiqueta">
-            <span class="corto">{{ campo.corto }}</span>
-            <span class="largo">{{ campo.etiqueta }}</span>
-          </th>
+          <th scope="col">{{ campo.etiqueta }}</th>
         }
-        <th scope="col">Cuadre</th>
       </tr>
     </thead>
-    <tbody (keydown)="bajar($event)">
+    <tbody>
       @for (fila of vista().filas; track fila.hora) {
-        <tr [class.descuadre]="fila.diferencia !== null && fila.diferencia !== 0">
+        <tr>
           <th scope="row">{{ fila.hora }}</th>
           @for (campo of campos; track campo.clave) {
-            @if (esCalculado(campo.clave)) {
-              <td class="calculado" [class.cero]="fila.conteo[campo.clave] === 0">
-                {{ textoCelda(fila.conteo[campo.clave]) }}
-              </td>
-            } @else {
-              <td>
-                <input
-                  appValor
-                  class="entrada solo-pantalla"
-                  [appValor]="fila.conteo[campo.clave]"
-                  [appSeleccionar]="true"
-                  inputmode="numeric"
-                  autocomplete="off"
-                  [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
-                  (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
-                />
-                <span class="solo-print">{{ textoCelda(fila.conteo[campo.clave]) }}</span>
-              </td>
-            }
+            <td>{{ textoCelda(fila.conteo[campo.clave]) }}</td>
           }
-          <td class="cuadre">
-            @if (fila.diferencia === null) {
-              <span class="muted">—</span>
-            } @else if (fila.diferencia === 0) {
-              <span class="ok">OK</span>
-            } @else {
-              <span class="badge">{{ textoDescuadre(fila.diferencia) }}</span>
-            }
-          </td>
         </tr>
       }
     </tbody>
@@ -115,90 +84,15 @@
       <tr>
         <th scope="row">Hasta {{ horaCierre() }}</th>
         @for (campo of campos; track campo.clave) {
-          <td class="calculado">{{ formatoNumero(vista().hastaCierre[campo.clave]) }}</td>
+          <td>{{ formatoNumero(vista().hastaCierre[campo.clave]) }}</td>
         }
-        <td class="cuadre">
-          @switch (estadoCuadre(vista().hastaCierre)) {
-            @case ('vacio') {
-              <span class="muted">—</span>
-            }
-            @case ('ok') {
-              <span class="ok">Cuadra</span>
-            }
-            @case ('error') {
-              <span class="badge">{{ textoDescuadre(vista().hastaCierre.diferencia) }}</span>
-            }
-          }
-        </td>
       </tr>
       <tr>
         <th scope="row">Día {{ horaFin }}</th>
         @for (campo of campos; track campo.clave) {
-          <td class="calculado">{{ formatoNumero(vista().dia[campo.clave]) }}</td>
+          <td>{{ formatoNumero(vista().dia[campo.clave]) }}</td>
         }
-        <td class="cuadre">
-          @switch (estadoCuadre(vista().dia)) {
-            @case ('vacio') {
-              <span class="muted">—</span>
-            }
-            @case ('ok') {
-              <span class="ok">Cuadra</span>
-            }
-            @case ('error') {
-              <span class="badge">{{ textoDescuadre(vista().dia.diferencia) }}</span>
-            }
-          }
-        </td>
       </tr>
     </tfoot>
   </table>
-</div>
-
-<div class="pcts">
-  <article>
-    <h3>Hasta el cierre ({{ horaCierre() }})</h3>
-    <p class="nota">
-      Totales {{ formatoNumero(vista().hastaCierre.totales) }} · Buenos
-      {{ formatoNumero(vista().hastaCierre.buenos) }} · Suelo
-      {{ formatoNumero(vista().hastaCierre.suelo) }}
-    </p>
-    <ul>
-      <li>
-        Buenos
-        <strong>{{
-          formatoPorcentaje(vista().hastaCierre.buenos, vista().hastaCierre.totales)
-        }}</strong>
-      </li>
-      <li>
-        Rotos
-        <strong>{{
-          formatoPorcentaje(vista().hastaCierre.rotos, vista().hastaCierre.totales)
-        }}</strong>
-      </li>
-      <li>
-        Sucios
-        <strong>{{
-          formatoPorcentaje(vista().hastaCierre.sucios, vista().hastaCierre.totales)
-        }}</strong>
-      </li>
-    </ul>
-  </article>
-  <article>
-    <h3>Total del día (hasta {{ horaFin }})</h3>
-    <p class="nota">
-      Totales {{ formatoNumero(vista().dia.totales) }} · Buenos
-      {{ formatoNumero(vista().dia.buenos) }} · Suelo {{ formatoNumero(vista().dia.suelo) }}
-    </p>
-    <ul>
-      <li>
-        Buenos <strong>{{ formatoPorcentaje(vista().dia.buenos, vista().dia.totales) }}</strong>
-      </li>
-      <li>
-        Rotos <strong>{{ formatoPorcentaje(vista().dia.rotos, vista().dia.totales) }}</strong>
-      </li>
-      <li>
-        Sucios <strong>{{ formatoPorcentaje(vista().dia.sucios, vista().dia.totales) }}</strong>
-      </li>
-    </ul>
-  </article>
 </div>
