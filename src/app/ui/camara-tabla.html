@@ -66,15 +66,34 @@
         </p>
       </header>
 
+      <label class="campo stock-ayer">
+        Huevos de ayer en cámara
+        <input
+          appValor
+          class="entrada"
+          [appValor]="dia().stockAyer ?? 0"
+          [appSeleccionar]="true"
+          inputmode="numeric"
+          autocomplete="off"
+          aria-label="Huevos de ayer en cámara"
+          (appValorChange)="alStock($event)"
+        />
+      </label>
+      @if ((dia().stockAyer ?? 0) > 0 && fila.recuentoReal != null) {
+        <p class="ecuacion-stock">
+          Físico {{ formatoNumero(fila.recuentoReal) }} − Ayer {{ formatoNumero(dia().stockAyer ?? 0) }} =
+          <strong>De hoy {{ formatoNumero(fila.netoHoy ?? 0) }}</strong>
+        </p>
+      }
       <div class="kpis">
         <article class="kpi">
-          <span>Esperado</span>
+          <span>Esperado hoy</span>
           <strong>{{ formatoNumero(cruce().esperado) }}</strong>
-          <small>4 naves</small>
+          <small>hasta las {{ fila.hora }}</small>
         </article>
         <article class="kpi kpi-contado">
           <label>
-            Contado
+            Físico
             <input
               appValor
               class="entrada entrada-recuento"
@@ -92,7 +111,7 @@
         <article class="kpi" [attr.data-estado]="estadoRecuento(cruce().diferencia)">
           <span>Diferencia</span>
           <strong>{{ textoDiferenciaCorta(cruce().diferencia) }}</strong>
-          <small>vs esperado</small>
+          <small>{{ (dia().stockAyer ?? 0) > 0 ? 'de hoy vs esperado' : 'vs esperado' }}</small>
         </article>
       </div>
 

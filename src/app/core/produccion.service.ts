@@ -12,7 +12,7 @@ import {
   leerDiaLocal,
   leerNombreLocal,
 } from './local';
-import { cruceCamara } from './calculos';
+import { cruceCamara, stockQueQueda } from './calculos';
 import { mensajeError } from './mensaje-error';
 import {
   NAVE_IDS,
@@ -21,6 +21,7 @@ import {
   calcularConteo,
   diaVacio,
   esHora,
+  fechaAnterior,
   hoyISO,
   navesPorDefecto,
   normalizarDia,
@@ -128,6 +129,12 @@ export class ProduccionService {
   setHoraCierre(hora: string): void {
     if (!esHora(hora) || hora === this.dia().horaCierre) return;
     this.editarDia((dia) => ({ ...dia, horaCierre: hora }));
+  }
+
+  setStockAyer(valor: number | null): void {
+    const stock = valor == null ? 0 : valor;
+    if (this.dia().stockAyer === stock) return;
+    this.editarDia((dia) => ({ ...dia, stockAyer: stock }));
   }
 
   setRecuentoReal(hora: Hora, valor: number | null): void {
@@ -432,7 +439,26 @@ export class ProduccionService {
     this.unsubDia?.();
     this.unsubDia = undefined;
     if (this.db && this.fs) this.escucharDia(fecha);
-    else this.estado.set('local');
+    else {
+      this.estado.set('local');
+      void this.asegurarStockAyer(fecha);
+    }
+  }
+
+  private async asegurarStockAyer(fecha: string): Promise<void> {
+    if (this.fecha() !== fecha || this.dia().stockAyer != null) return;
+    let stock = 0;
+    if (this.db && this.fs) {
+      try {
+        const snap = await this.fs.getDoc(this.fs.doc(this.db, 'produccionDiaria', fechaAnterior(fecha)));
+        if (snap.exists()) stock = stockQueQueda(normalizarDia(fechaAnterior(fecha), snap.data()));
+      } catch (error) {
+        console.error(error);
+        return;
+      }
+    }
+    if (this.fecha() !== fecha || this.dia().stockAyer != null) return;
+    this.setStockAyer(stock);
   }
 
   private escucharDia(fecha: string): void {
@@ -452,6 +478,7 @@ export class ProduccionService {
           } else {
             this.estado.set('sincronizado');
           }
+          void this.asegurarStockAyer(fecha);
           return;
         }
         const remoto = normalizarDia(fecha, snap.data());
@@ -460,12 +487,14 @@ export class ProduccionService {
           this.dia.set(local);
           this.diaGen += 1;
           this.programarDia();
+          void this.asegurarStockAyer(fecha);
           return;
         }
         this.dia.set(remoto);
         guardarDiaLocal(remoto);
         this.detalleError.set('');
         this.estado.set('sincronizado');
+        void this.asegurarStockAyer(fecha);
       },
       (error) => {
         console.error(error);

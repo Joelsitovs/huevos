@@ -1,4 +1,4 @@
-import { cruceCamara, filasCamara, resumenDia, totalCamara, vistaNave } from './calculos';
+import { cruceCamara, filasCamara, resumenDia, stockQueQueda, totalCamara, vistaNave } from './calculos';
 import { ecuacionAjuste, formatoPorcentaje, textoDescuadre } from './formato';
 import { conteoVacio, diaVacio, horasConteoVacias, type Hora, type NaveId } from './modelo';
 
@@ -133,6 +133,34 @@ describe('cámara', () => {
     expect(cruce.diferencia).toBe(-2);
     expect(cruce.naves.every((nave) => nave.diferencia === 0 && nave.diferenciaHora !== 395)).toBe(true);
     expect(cruce.desfaseFisico).toBe(true);
+  });
+
+  it('resta el stock de ayer del recuento físico antes de compararlo con lo de hoy', () => {
+    const dia = diaDeCamara({
+      '06:00': { nave1: 2000, nave2: 1500, nave3: 1000, nave5: 500 },
+    });
+    dia.stockAyer = 6000;
+    dia.camara.horas['06:00'].recuentoReal = 11000;
+
+    const cruce = cruceCamara(dia, '06:00');
+    const fila = filasCamara(dia)[0];
+
+    expect(fila?.netoHoy).toBe(5000);
+    expect(cruce.esperado).toBe(5000);
+    expect(cruce.diferencia).toBe(0);
+    expect(cruce.desfaseFisico).toBe(false);
+  });
+
+  it('arrastra el último recuento físico como stock que queda', () => {
+    const dia = diaDeCamara({ '06:00': { nave1: 100 } });
+    dia.stockAyer = 6000;
+    dia.camara.horas['08:00'].recuentoReal = 11000;
+    expect(stockQueQueda(dia)).toBe(11000);
+
+    const sinRecuento = diaDeCamara({ '06:00': { nave1: 2000 } });
+    sinRecuento.stockAyer = 6000;
+    sinRecuento.ajuste = 10;
+    expect(stockQueQueda(sinRecuento)).toBe(8010);
   });
 });
 

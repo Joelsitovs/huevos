@@ -1343,6 +1343,22 @@ app-responsable {
   color: #6b645b;
 }
 
+.stock-ayer {
+  margin-top: 0.65rem;
+}
+
+.ecuacion-stock {
+  margin: 0.55rem 0 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  background: #f4faf6;
+  font-weight: 650;
+}
+
+.ecuacion-stock strong {
+  color: var(--granja-oscura);
+}
+
 .kpis {
   display: grid;
   grid-template-columns: 1fr 1.25fr 1fr;
