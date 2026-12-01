@@ -93,4 +93,33 @@ describe('CamaraTabla recuento', () => {
     expect(nave1.textContent).toContain('Esta hora +10');
     expect(nave1.textContent).toContain('+10');
   });
+
+  it('acepta un físico y el stock de ayer pegados con separadores de miles', async () => {
+    const fixture = await montar();
+    const fisicos: Array<number | null> = [];
+    const ayer: Array<number | null> = [];
+    fixture.componentInstance.recuento.subscribe((evento) => fisicos.push(evento.valor));
+    fixture.componentInstance.stockAyer.subscribe((valor) => ayer.push(valor));
+
+    const fisico = fixture.nativeElement.querySelector(
+      '[aria-label="Recuento de cámara 06:00"]',
+    ) as HTMLInputElement;
+    const stock = fixture.nativeElement.querySelector(
+      '[aria-label="Huevos de ayer en cámara"]',
+    ) as HTMLInputElement;
+
+    expect(fisico.type).toBe('text');
+    expect(fisico.inputMode).toBe('numeric');
+    expect(stock.type).toBe('text');
+    expect(stock.inputMode).toBe('numeric');
+
+    fisico.value = '12.368';
+    fisico.dispatchEvent(new Event('input'));
+    stock.value = '12 368';
+    stock.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fisicos).toEqual([12368]);
+    expect(ayer).toEqual([12368]);
+  });
 });

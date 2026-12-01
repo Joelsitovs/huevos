@@ -10,6 +10,12 @@ describe('entradas', () => {
     expect(parseConteo('124')).toBe(124);
     expect(parseConteo('12a')).toBeUndefined();
     expect(parseConteo('-1')).toBeUndefined();
+    expect(parseConteo('12.368')).toBe(12368);
+    expect(parseConteo('12 368')).toBe(12368);
+    expect(parseConteo('12,368')).toBe(12368);
+    expect(parseConteo('12368')).toBe(12368);
+    expect(parseConteo('123.456')).toBe(123456);
+    expect(parseConteo('12.368,50')).toBe(12368);
     expect(parseAjuste('+60')).toBe(60);
     expect(parseAjuste('-60')).toBe(-60);
     expect(parseAjuste('-')).toBeUndefined();

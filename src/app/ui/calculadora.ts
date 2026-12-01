@@ -14,6 +14,7 @@ import {
   evaluar,
   formatearNumero,
   pulsarDigito,
+  textoParaCopiar,
   pulsarOperador,
   pulsarPunto,
   esOperador,
@@ -53,7 +54,7 @@ export class CalculadoraFlotante {
   });
   protected readonly textoCopiable = computed(() => {
     const valor = this.resultado();
-    return valor == null ? '' : formatearNumero(valor);
+    return valor == null ? '' : textoParaCopiar(valor);
   });
 
   constructor() {
