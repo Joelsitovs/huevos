@@ -11,8 +11,8 @@
     <div class="resultado-hora">
       <div>
         <p class="eyebrow">{{ fila.hora }}</p>
-        <p class="cifra">{{ textoCelda(fila.conteo.totales) || '—' }}</p>
-        <p class="nota">Totales · buenos {{ textoCelda(fila.conteo.buenos) || '—' }}</p>
+        <p class="cifra cifra-buenos">{{ textoCelda(fila.conteo.buenos) || '—' }}</p>
+        <p class="nota">Huevos buenos · totales {{ textoCelda(fila.conteo.totales) || '—' }}</p>
       </div>
       @if (fila.diferencia !== null && fila.diferencia !== 0) {
         <span class="badge">{{ textoDescuadre(fila.diferencia) }}</span>
@@ -21,7 +21,11 @@
     <div class="rejilla-hora">
       @for (campo of campos; track campo.clave) {
         @if (esCalculado(campo.clave)) {
-          <p class="dato-calc">
+          <p
+            class="dato-calc"
+            [class.dato-bueno]="campo.clave === 'buenos'"
+            [class.dato-total]="campo.clave === 'totales'"
+          >
             <span>{{ campo.etiqueta }}</span>
             <strong>{{ textoCelda(fila.conteo[campo.clave]) || '—' }}</strong>
           </p>
@@ -46,14 +50,15 @@
 }
 
 <p class="resumen-linea pantalla">
-  Hasta {{ horaCierre() }}: {{ formatoNumero(vista().hastaCierre.totales) }} totales ·
-  {{ formatoNumero(vista().hastaCierre.buenos) }} buenos ({{
-    formatoPorcentaje(vista().hastaCierre.buenos, vista().hastaCierre.totales)
-  }})
+  Hasta {{ horaCierre() }}:
+  <strong>{{ formatoNumero(vista().hastaCierre.buenos) }} buenos</strong>
+  ({{ formatoPorcentaje(vista().hastaCierre.buenos, vista().hastaCierre.totales) }}) ·
+  {{ formatoNumero(vista().hastaCierre.totales) }} totales
 </p>
 <p class="resumen-linea pantalla">
-  Día: {{ formatoNumero(vista().dia.totales) }} totales · {{ formatoNumero(vista().dia.buenos) }}
-  buenos ({{ formatoPorcentaje(vista().dia.buenos, vista().dia.totales) }}) · suelo
+  Día: <strong>{{ formatoNumero(vista().dia.buenos) }} buenos</strong>
+  ({{ formatoPorcentaje(vista().dia.buenos, vista().dia.totales) }}) ·
+  {{ formatoNumero(vista().dia.totales) }} totales · suelo
   {{ formatoNumero(vista().dia.suelo) }}
 </p>
 
