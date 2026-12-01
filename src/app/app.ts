@@ -34,6 +34,7 @@ import {
   LucidePrinter,
   LucideWrench,
 } from '@lucide/angular';
+import { CalculadoraFlotante } from './ui/calculadora';
 import { CamaraTabla } from './ui/camara-tabla';
 import { ComoSeCalcula } from './ui/como-se-calcula';
 import { NaveTabla } from './ui/nave-tabla';
@@ -48,6 +49,7 @@ type Vista = NaveId | 'camara' | 'resumen';
     CamaraTabla,
     ResumenDiaVista,
     ComoSeCalcula,
+    CalculadoraFlotante,
     LucideChevronLeft,
     LucideChevronRight,
     LucideLock,
