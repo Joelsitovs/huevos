@@ -10,13 +10,14 @@ import {
   type NaveConfig,
   type NaveId,
 } from '../core/modelo';
+import { LucideUndo2 } from '@lucide/angular';
 import { bajarEnTabla } from './foco-tabla';
 import { ResponsableCampo } from './responsable-campo';
 import { ValorInput } from './valor-input';
 
 @Component({
   selector: 'app-camara-tabla',
-  imports: [ValorInput, ResponsableCampo],
+  imports: [ValorInput, ResponsableCampo, LucideUndo2],
   templateUrl: './camara-tabla.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

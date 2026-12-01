@@ -296,6 +296,26 @@ button:active {
   box-shadow: var(--sombra);
 }
 
+.herramientas summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.con-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.secciones-otras button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
 .herramientas[open] {
   padding-bottom: 0.8rem;
 }
@@ -794,12 +814,13 @@ table.planilla {
 }
 
 .reloj .flecha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   min-height: 44px;
   padding: 0;
   border-radius: 12px;
-  font-size: 1.6rem;
-  line-height: 1;
 }
 
 .reloj .flecha:disabled {

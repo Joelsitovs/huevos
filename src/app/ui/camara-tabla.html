@@ -202,7 +202,8 @@
         }
       </div>
       @if (cruce().naves.some((nave) => nave.id && fila.naves[nave.id].ajuste)) {
-        <button type="button" class="enlace deshacer" [disabled]="bloqueada()" (click)="quitarAjustes.emit(fila.hora)">
+        <button type="button" class="enlace deshacer con-icono" [disabled]="bloqueada()" (click)="quitarAjustes.emit(fila.hora)">
+          <svg lucideUndo2 [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
           Deshacer ajustes de esta hora
         </button>
       }
