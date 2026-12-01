@@ -11,12 +11,11 @@ import {
   type NaveId,
 } from './modelo';
 
-/** Huevos buenos de la nave, más el ajuste de cámara de esa hora. */
+/** La cantidad de cámara de esa nave y hora es exactamente sus huevos buenos. */
 export function cantidadCamara(dia: DiaProduccion, naveId: NaveId, hora: Hora): number | null {
   const buenos = calcularConteo(dia.naves[naveId].horas[hora]).buenos;
-  const ajuste = dia.camara.horas[hora].naves[naveId].ajuste ?? 0;
-  if (buenos == null && ajuste === 0) return null;
-  return Math.max(0, buenos ?? 0) + ajuste;
+  if (buenos == null) return null;
+  return Math.max(0, buenos);
 }
 
 export interface SumasConteo {
@@ -66,11 +65,23 @@ export interface FilaCamara {
 
 export interface CruceNave {
   id: NaveId;
+  /** Huevos buenos sumados desde las 06:00 hasta esta hora. */
   buenos: number | null;
+  /** Subtotal de cámara de esa nave desde las 06:00 hasta esta hora. */
   cantidad: number | null;
-  /** Cantidad guardada en cámara menos los huevos buenos de la hoja. */
+  /** Subtotal de cámara − huevos buenos acumulados. Las dos cifras son acumuladas. */
   diferencia: number | null;
-  /** Buenos + rotos + sucios + chicos + grandes + deformados − totales. */
+  /** Huevos añadidos sumados desde las 06:00 hasta esta hora. */
+  anadidos: number | null;
+  /** Huevos buenos solo de esta hora. */
+  buenosHora: number | null;
+  /** Cantidad de cámara solo de esta hora. */
+  cantidadHora: number | null;
+  /** Cantidad de esta hora − huevos buenos de esta hora. Nunca mezcla con el acumulado. */
+  diferenciaHora: number | null;
+  /** Huevos añadidos solo de esta hora. */
+  anadidosHora: number | null;
+  /** Buenos + rotos + sucios + chicos + grandes + deformados − totales, solo de esta hora. */
   descuadreInterno: number | null;
   coincideConRecuento: boolean;
 }
@@ -203,11 +214,13 @@ export function filasCamara(dia: DiaProduccion): FilaCamara[] {
 export function cruceCamara(dia: DiaProduccion, hora: Hora): CruceHora {
   const filas = filasCamara(dia);
   const indice = HORAS.indexOf(hora);
-  const hasta = filas.slice(0, indice + 1);
-  const actual = hasta[hasta.length - 1];
-  const naves = NAVE_IDS.map((id) => cruceNave(dia, hora, id, actual?.diferenciaRecuento ?? null));
+  const actual = indice >= 0 ? filas[indice] : undefined;
+  const naves = NAVE_IDS.map((id) => cruceNave(dia, hora, id, actual));
   const algunaNave = naves.some(
-    (nave) => (nave.diferencia != null && nave.diferencia !== 0) || (nave.descuadreInterno != null && nave.descuadreInterno !== 0),
+    (nave) =>
+      (nave.diferencia != null && nave.diferencia !== 0) ||
+      (nave.diferenciaHora != null && nave.diferenciaHora !== 0) ||
+      (nave.descuadreInterno != null && nave.descuadreInterno !== 0),
   );
   return {
     hora,
@@ -223,14 +236,19 @@ function cruceNave(
   dia: DiaProduccion,
   hora: Hora,
   id: NaveId,
-  diferenciaRecuento: number | null,
+  fila: FilaCamara | undefined,
 ): CruceNave {
+  const celda = fila?.naves[id];
   const conteo = calcularConteo(dia.naves[id].horas[hora]);
-  const derivada = cantidadCamara(dia, id, hora);
-  const guardada = dia.camara.horas[hora].naves[id].cantidad;
-  const cantidad = guardada ?? derivada;
-  const hay = conteo.buenos != null || cantidad != null;
-  const diferencia = hay ? (cantidad ?? 0) - (conteo.buenos ?? 0) : null;
+  const buenosHora = celda?.buenos ?? null;
+  const cantidadHora = celda?.cantidad ?? null;
+  const hayHora = buenosHora != null || cantidadHora != null;
+  const diferenciaHora = hayHora ? (cantidadHora ?? 0) - (buenosHora ?? 0) : null;
+  const acumulado = sumarHoras(dia.naves[id].horas, hora);
+  const buenos = acumulado.tieneDatos ? acumulado.buenos : null;
+  const anadidos = acumulado.tieneDatos ? acumulado.anadidos : null;
+  const cantidad = acumulado.tieneDatos ? (celda?.subtotal ?? 0) : null;
+  const diferencia = buenos == null || cantidad == null ? null : cantidad - buenos;
   const descuadreInterno =
     conteo.totales == null
       ? null
@@ -241,11 +259,17 @@ function cruceNave(
         (conteo.grandes ?? 0) +
         (conteo.deformados ?? 0) -
         conteo.totales;
+  const diferenciaRecuento = fila?.diferenciaRecuento ?? null;
   return {
     id,
-    buenos: conteo.buenos,
+    buenos,
     cantidad,
     diferencia,
+    anadidos,
+    buenosHora,
+    cantidadHora,
+    diferenciaHora,
+    anadidosHora: conteo.anadidos,
     descuadreInterno,
     coincideConRecuento:
       diferenciaRecuento != null &&

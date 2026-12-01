@@ -49,19 +49,17 @@ describe('cámara', () => {
     });
     dia.camara.horas['06:00'].recuentoReal = 405;
     dia.camara.horas['06:00'].naves.nave1.cantidad = 95;
+    dia.camara.horas['06:00'].naves.nave1.ajuste = -5;
 
     const cruce = cruceCamara(dia, '06:00');
+    const fila = filasCamara(dia)[0];
 
+    expect(fila?.naves.nave1.buenos).toBe(100);
+    expect(fila?.naves.nave1.cantidad).toBe(100);
     expect(cruce.esperado).toBe(400);
     expect(cruce.diferencia).toBe(5);
-    expect(cruce.naves.find((nave) => nave.id === 'nave1')?.diferencia).toBe(-5);
-    expect(cruce.naves.find((nave) => nave.id === 'nave1')?.descuadreInterno).toBe(0);
-    expect(cruce.desfaseFisico).toBe(false);
-
-    dia.camara.horas['06:00'].naves.nave1.cantidad = 100;
-    const fisico = cruceCamara(dia, '06:00');
-    expect(fisico.naves.every((nave) => nave.diferencia === 0)).toBe(true);
-    expect(fisico.desfaseFisico).toBe(true);
+    expect(cruce.naves.every((nave) => nave.diferencia === 0)).toBe(true);
+    expect(cruce.desfaseFisico).toBe(true);
   });
 
   it('compara el recuento con el total acumulado de las naves, no con la hora sola', () => {
@@ -70,32 +68,71 @@ describe('cámara', () => {
       '08:00': { nave1: 50 },
     });
     dia.camara.horas['08:00'].recuentoReal = 855;
-    dia.camara.horas['08:00'].naves.nave1.ajuste = 5;
+    dia.naves.nave1.horas['09:00'] = { ...conteoVacio(), suelo: 10, anadidos: 100 };
+    dia.camara.horas['09:00'].naves.nave1.ajuste = -5;
+    dia.camara.horas['09:00'].naves.nave1.cantidad = 105;
 
-    const sinAjuste = cruceCamara(
-      {
-        ...dia,
-        camara: {
-          horas: {
-            ...dia.camara.horas,
-            '08:00': {
-              ...dia.camara.horas['08:00'],
-              naves: {
-                ...dia.camara.horas['08:00'].naves,
-                nave1: { ...dia.camara.horas['08:00'].naves.nave1, ajuste: null },
-              },
-            },
-          },
-        },
-      },
-      '08:00',
-    );
-    expect(sinAjuste.esperado).toBe(850);
-    expect(sinAjuste.diferencia).toBe(5);
+    const aLas8 = cruceCamara(dia, '08:00');
+    expect(aLas8.esperado).toBe(850);
+    expect(aLas8.diferencia).toBe(5);
 
-    const conAjuste = cruceCamara(dia, '08:00');
-    expect(conAjuste.esperado).toBe(855);
-    expect(conAjuste.diferencia).toBe(0);
+    const aLas9 = filasCamara(dia).find((fila) => fila.hora === '09:00');
+    expect(aLas9?.naves.nave1.buenos).toBe(110);
+    expect(aLas9?.naves.nave1.cantidad).toBe(110);
+  });
+
+  it('compara acumulado con subtotal y la hora solo con esa hora', () => {
+    const dia = diaVacio('2026-12-01');
+    dia.naves.nave1.horas['06:00'] = { ...conteoVacio(), suelo: 10, anadidos: 100, rotos: 5 };
+    dia.naves.nave2.horas['06:00'] = { ...conteoVacio(), suelo: 5, anadidos: 100, rotos: 5 };
+    dia.naves.nave3.horas['06:00'] = { ...conteoVacio(), suelo: 4, anadidos: 25, rotos: 2 };
+    dia.naves.nave5.horas['06:00'] = { ...conteoVacio(), suelo: 4, anadidos: 2, rotos: 5 };
+    dia.naves.nave1.horas['07:00'] = { ...conteoVacio(), suelo: 5, anadidos: 100 };
+    dia.naves.nave1.horas['08:00'] = { ...conteoVacio(), suelo: 25, anadidos: 37, rotos: 1 };
+    dia.naves.nave1.horas['09:00'] = { ...conteoVacio(), suelo: 10, anadidos: 100, rotos: 5 };
+    dia.camara.horas['09:00'].naves.nave1.cantidad = 500;
+    dia.camara.horas['09:00'].recuentoReal = 502;
+
+    const fila = filasCamara(dia).find((item) => item.hora === '09:00');
+    const cruce = cruceCamara(dia, '09:00');
+    const nave1 = cruce.naves.find((nave) => nave.id === 'nave1');
+    const nave2 = cruce.naves.find((nave) => nave.id === 'nave2');
+    const nave3 = cruce.naves.find((nave) => nave.id === 'nave3');
+    const nave5 = cruce.naves.find((nave) => nave.id === 'nave5');
+
+    expect(fila?.naves.nave1.buenos).toBe(105);
+    expect(fila?.naves.nave1.cantidad).toBe(105);
+    expect(fila?.naves.nave1.subtotal).toBe(376);
+
+    expect(nave1?.buenosHora).toBe(105);
+    expect(nave1?.cantidadHora).toBe(105);
+    expect(nave1?.diferenciaHora).toBe(0);
+    expect(nave1?.anadidosHora).toBe(100);
+    expect(nave1?.buenos).toBe(376);
+    expect(nave1?.cantidad).toBe(376);
+    expect(nave1?.anadidos).toBe(337);
+    expect(nave1?.diferencia).toBe(0);
+
+    expect(nave2?.buenosHora).toBeNull();
+    expect(nave2?.cantidadHora).toBeNull();
+    expect(nave2?.diferenciaHora).toBeNull();
+    expect(nave2?.anadidosHora).toBeNull();
+    expect(nave2?.anadidos).toBe(100);
+    expect(nave2?.buenos).toBe(100);
+    expect(nave2?.cantidad).toBe(100);
+    expect(nave2?.diferencia).toBe(0);
+
+    expect(nave3?.buenos).toBe(27);
+    expect(nave3?.cantidad).toBe(27);
+    expect(nave3?.anadidos).toBe(25);
+    expect(nave5?.buenos).toBe(1);
+    expect(nave5?.cantidad).toBe(1);
+    expect(nave5?.anadidos).toBe(2);
+
+    expect(cruce.esperado).toBe(504);
+    expect(cruce.diferencia).toBe(-2);
+    expect(cruce.naves.every((nave) => nave.diferencia === 0 && nave.diferenciaHora !== 395)).toBe(true);
+    expect(cruce.desfaseFisico).toBe(true);
   });
 });
 
