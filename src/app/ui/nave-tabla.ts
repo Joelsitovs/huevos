@@ -12,6 +12,7 @@ import {
   type NaveId,
 } from '../core/modelo';
 import { bajarEnTabla } from './foco-tabla';
+import { ResponsableCampo } from './responsable-campo';
 import { ValorInput } from './valor-input';
 
 export interface CambioConteo {
@@ -22,7 +23,7 @@ export interface CambioConteo {
 
 @Component({
   selector: 'app-nave-tabla',
-  imports: [ValorInput],
+  imports: [ValorInput, ResponsableCampo],
   templateUrl: './nave-tabla.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -33,7 +34,9 @@ export class NaveTabla {
   readonly horaCierre = input.required<Hora>();
   readonly hora = input<Hora>('06:00');
   readonly horas = input.required<Record<Hora, ConteoHora>>();
+  readonly responsable = input('');
   readonly cambio = output<CambioConteo>();
+  readonly fijarResponsable = output<string>();
 
   protected readonly campos = CAMPOS_CONTEO;
   protected readonly horaFin = HORA_FIN;
