@@ -1,0 +1,300 @@
+export const HORAS = [
+  '06:00',
+  '07:00',
+  '08:00',
+  '09:00',
+  '10:00',
+  '11:00',
+  '12:00',
+  '13:00',
+  '14:00',
+  '15:00',
+  '16:00',
+  '17:00',
+  '18:00',
+  '19:00',
+] as const;
+
+export type Hora = (typeof HORAS)[number];
+
+export const HORA_FIN: Hora = '19:00';
+export const HORA_CIERRE_DEFAULT: Hora = '18:00';
+
+export const NAVE_IDS = ['nave1', 'nave2', 'nave3', 'nave5'] as const;
+export type NaveId = (typeof NAVE_IDS)[number];
+
+export const CAMPOS_CONTEO = [
+  { clave: 'suelo', etiqueta: 'Huevos suelo', corto: 'Suelo' },
+  { clave: 'totales', etiqueta: 'Huevos totales', corto: 'Totales' },
+  { clave: 'buenos', etiqueta: 'Huevos buenos', corto: 'Buenos' },
+  { clave: 'rotos', etiqueta: 'Huevos rotos', corto: 'Rotos' },
+  { clave: 'sucios', etiqueta: 'Huevos sucios', corto: 'Sucios' },
+  { clave: 'chicos', etiqueta: 'Huevos chicos', corto: 'Chicos' },
+  { clave: 'grandes', etiqueta: 'Huevos grandes', corto: 'Grandes' },
+  { clave: 'deformados', etiqueta: 'H. deformados', corto: 'Deform.' },
+] as const;
+
+export type CampoConteo = (typeof CAMPOS_CONTEO)[number]['clave'];
+
+export const CLASIFICACION = [
+  'buenos',
+  'rotos',
+  'sucios',
+  'chicos',
+  'grandes',
+  'deformados',
+] as const satisfies readonly CampoConteo[];
+
+export const ETIQUETA_ESTACION: Record<NaveId, string> = {
+  nave1: 'Estación NAVE1',
+  nave2: 'Estación NAVE2',
+  nave3: 'Estación NAVE3',
+  nave5: 'Estación NAVE5',
+};
+
+export const NOMBRE_DEFAULT: Record<NaveId, string> = {
+  nave1: 'Nave 1',
+  nave2: 'Nave 2',
+  nave3: 'Nave 3',
+  nave5: 'Nave 5',
+};
+
+export interface ConteoHora {
+  suelo: number | null;
+  totales: number | null;
+  buenos: number | null;
+  rotos: number | null;
+  sucios: number | null;
+  chicos: number | null;
+  grandes: number | null;
+  deformados: number | null;
+}
+
+export interface CamaraCelda {
+  cantidad: number | null;
+  responsable: string;
+}
+
+export interface CamaraHora {
+  naves: Record<NaveId, CamaraCelda>;
+  responsableCamara: string;
+}
+
+export interface DiaProduccion {
+  fecha: string;
+  horaCierre: Hora;
+  ajuste: number | null;
+  actualizadoEn: string;
+  naves: Record<NaveId, { horas: Record<Hora, ConteoHora> }>;
+  camara: { horas: Record<Hora, CamaraHora> };
+}
+
+export interface NaveConfig {
+  id: NaveId;
+  nombre: string;
+}
+
+export interface ConfigNaves {
+  naves: NaveConfig[];
+  actualizadoEn: string;
+}
+
+const LIMITE = 1_000_000;
+
+export function esHora(valor: string): valor is Hora {
+  return (HORAS as readonly string[]).includes(valor);
+}
+
+export function esNaveId(valor: string): valor is NaveId {
+  return (NAVE_IDS as readonly string[]).includes(valor);
+}
+
+export function hoyISO(fecha = new Date()): string {
+  const anio = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}
+
+export function fechaLarga(iso: string): string {
+  const partes = iso.split('-').map((parte) => Number(parte));
+  const anio = partes[0] || 1970;
+  const mes = (partes[1] || 1) - 1;
+  const dia = partes[2] || 1;
+  const fecha = new Date(anio, mes, dia);
+  const texto = new Intl.DateTimeFormat('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(fecha);
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+export function conteoVacio(): ConteoHora {
+  return {
+    suelo: null,
+    totales: null,
+    buenos: null,
+    rotos: null,
+    sucios: null,
+    chicos: null,
+    grandes: null,
+    deformados: null,
+  };
+}
+
+function mapaHoras<T>(crear: () => T): Record<Hora, T> {
+  const mapa = {} as Record<Hora, T>;
+  for (const hora of HORAS) mapa[hora] = crear();
+  return mapa;
+}
+
+function mapaNaves<T>(crear: () => T): Record<NaveId, T> {
+  const mapa = {} as Record<NaveId, T>;
+  for (const id of NAVE_IDS) mapa[id] = crear();
+  return mapa;
+}
+
+export function horasConteoVacias(): Record<Hora, ConteoHora> {
+  return mapaHoras(() => conteoVacio());
+}
+
+export function navesPorDefecto(): NaveConfig[] {
+  return NAVE_IDS.map((id) => ({ id, nombre: NOMBRE_DEFAULT[id] }));
+}
+
+export function diaVacio(fecha: string): DiaProduccion {
+  return {
+    fecha,
+    horaCierre: HORA_CIERRE_DEFAULT,
+    ajuste: null,
+    actualizadoEn: '',
+    naves: mapaNaves(() => ({ horas: horasConteoVacias() })),
+    camara: {
+      horas: mapaHoras(() => ({
+        responsableCamara: '',
+        naves: mapaNaves(() => ({ cantidad: null, responsable: '' })),
+      })),
+    },
+  };
+}
+
+export function parseConteo(raw: string): number | null | undefined {
+  const texto = raw.trim();
+  if (texto === '') return null;
+  if (!/^\d+$/.test(texto)) return undefined;
+  const valor = Number(texto);
+  if (valor > LIMITE) return undefined;
+  return valor;
+}
+
+export function parseAjuste(raw: string): number | null | undefined {
+  const texto = raw.trim();
+  if (texto === '') return null;
+  if (texto === '+' || texto === '-') return undefined;
+  if (!/^[+-]?\d+$/.test(texto)) return undefined;
+  const valor = Number(texto);
+  if (Math.abs(valor) > LIMITE) return undefined;
+  return valor;
+}
+
+function enteroONull(valor: unknown, permitirNegativo = false): number | null {
+  if (valor == null || valor === '') return null;
+  if (typeof valor !== 'number' || !Number.isInteger(valor) || Math.abs(valor) > LIMITE) {
+    return null;
+  }
+  if (!permitirNegativo && valor < 0) return null;
+  return valor;
+}
+
+function textoCorto(valor: unknown, max: number): string {
+  if (typeof valor !== 'string') return '';
+  return valor.slice(0, max);
+}
+
+function normalizarConteo(raw: unknown): ConteoHora {
+  const conteo = conteoVacio();
+  if (!raw || typeof raw !== 'object') return conteo;
+  const data = raw as Record<string, unknown>;
+  for (const campo of CAMPOS_CONTEO) {
+    conteo[campo.clave] = enteroONull(data[campo.clave]);
+  }
+  return conteo;
+}
+
+export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
+  const dia = diaVacio(fecha);
+  if (!raw || typeof raw !== 'object') return dia;
+  const data = raw as Record<string, unknown>;
+  if (typeof data['horaCierre'] === 'string' && esHora(data['horaCierre'])) {
+    dia.horaCierre = data['horaCierre'];
+  }
+  dia.ajuste = enteroONull(data['ajuste'], true);
+  dia.actualizadoEn = textoCorto(data['actualizadoEn'], 40);
+
+  const navesRaw = data['naves'];
+  if (navesRaw && typeof navesRaw === 'object') {
+    const naves = navesRaw as Record<string, unknown>;
+    for (const id of NAVE_IDS) {
+      const nave = naves[id];
+      if (!nave || typeof nave !== 'object') continue;
+      const horasRaw = (nave as Record<string, unknown>)['horas'];
+      if (!horasRaw || typeof horasRaw !== 'object') continue;
+      const horas = horasRaw as Record<string, unknown>;
+      for (const hora of HORAS) {
+        dia.naves[id].horas[hora] = normalizarConteo(horas[hora]);
+      }
+    }
+  }
+
+  const camaraRaw = data['camara'];
+  if (camaraRaw && typeof camaraRaw === 'object') {
+    const horasRaw = (camaraRaw as Record<string, unknown>)['horas'];
+    if (horasRaw && typeof horasRaw === 'object') {
+      const horas = horasRaw as Record<string, unknown>;
+      for (const hora of HORAS) {
+        const fila = horas[hora];
+        if (!fila || typeof fila !== 'object') continue;
+        const filaData = fila as Record<string, unknown>;
+        dia.camara.horas[hora].responsableCamara = textoCorto(filaData['responsableCamara'], 40);
+        const celdasRaw = filaData['naves'];
+        if (!celdasRaw || typeof celdasRaw !== 'object') continue;
+        const celdas = celdasRaw as Record<string, unknown>;
+        for (const id of NAVE_IDS) {
+          const celda = celdas[id];
+          if (!celda || typeof celda !== 'object') continue;
+          const celdaData = celda as Record<string, unknown>;
+          dia.camara.horas[hora].naves[id] = {
+            cantidad: enteroONull(celdaData['cantidad']),
+            responsable: textoCorto(celdaData['responsable'], 40),
+          };
+        }
+      }
+    }
+  }
+
+  return dia;
+}
+
+export function normalizarNaves(raw: unknown): NaveConfig[] {
+  const nombres = new Map<NaveId, string>();
+  if (raw && typeof raw === 'object' && 'naves' in raw) {
+    const lista = (raw as { naves?: unknown }).naves;
+    if (Array.isArray(lista)) {
+      for (const item of lista) {
+        if (!item || typeof item !== 'object') continue;
+        const id = 'id' in item ? String((item as { id: unknown }).id) : '';
+        const nombre = 'nombre' in item ? String((item as { nombre: unknown }).nombre).trim() : '';
+        if (esNaveId(id) && nombre) nombres.set(id, nombre.slice(0, 40));
+      }
+    }
+  }
+  return NAVE_IDS.map((id) => ({ id, nombre: nombres.get(id) || NOMBRE_DEFAULT[id] }));
+}
+
+export function actualizadoDe(raw: unknown): string {
+  if (!raw || typeof raw !== 'object' || !('actualizadoEn' in raw)) return '';
+  const valor = (raw as { actualizadoEn?: unknown }).actualizadoEn;
+  return typeof valor === 'string' ? valor.slice(0, 40) : '';
+}

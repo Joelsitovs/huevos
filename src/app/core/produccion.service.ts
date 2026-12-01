@@ -1,0 +1,447 @@
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import type { FirebaseApp } from 'firebase/app';
+import type { Firestore } from 'firebase/firestore';
+
+import { environment } from '../../environments/environment';
+import { firebaseConfigValida } from './firebase-config';
+import { guardarConfigLocal, guardarDiaLocal, leerConfigLocal, leerDiaLocal } from './local';
+import { mensajeError } from './mensaje-error';
+import {
+  actualizadoDe,
+  diaVacio,
+  esHora,
+  hoyISO,
+  navesPorDefecto,
+  normalizarDia,
+  normalizarNaves,
+  type CampoConteo,
+  type ConfigNaves,
+  type DiaProduccion,
+  type Hora,
+  type NaveConfig,
+  type NaveId,
+} from './modelo';
+
+export type EstadoSync =
+  'local' | 'conectando' | 'pendiente' | 'guardando' | 'guardado' | 'sincronizado' | 'error';
+
+const DEBOUNCE_MS = 700;
+const REINTENTO_MS = 4000;
+const FECHA_INICIAL = hoyISO();
+
+type ModuloFirestore = typeof import('firebase/firestore');
+
+@Injectable({ providedIn: 'root' })
+export class ProduccionService {
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly configIncompleta = !firebaseConfigValida();
+  readonly fecha = signal(FECHA_INICIAL);
+  readonly dia = signal<DiaProduccion>(diaVacio(FECHA_INICIAL));
+  readonly naves = signal<NaveConfig[]>(navesPorDefecto());
+  readonly estado = signal<EstadoSync>(this.configIncompleta ? 'local' : 'conectando');
+  readonly detalleError = signal('');
+  readonly avisoAuth = signal('');
+
+  readonly estadoTexto = computed(() => {
+    switch (this.estado()) {
+      case 'conectando':
+        return 'Conectando…';
+      case 'pendiente':
+        return 'Cambios sin guardar';
+      case 'guardando':
+        return 'Guardando…';
+      case 'guardado':
+        return 'Guardado';
+      case 'sincronizado':
+        return 'Sincronizado';
+      case 'error':
+        return 'Sin sincronizar';
+      default:
+        return 'Guardado en este dispositivo';
+    }
+  });
+
+  private db: Firestore | null = null;
+  private fs: ModuloFirestore | null = null;
+  private configActualizadoEn = '';
+  private diaGen = 0;
+  private savedDiaGen = 0;
+  private configGen = 0;
+  private savedConfigGen = 0;
+  private diaTimer: ReturnType<typeof setTimeout> | null = null;
+  private configTimer: ReturnType<typeof setTimeout> | null = null;
+  private unsubDia: (() => void) | undefined;
+  private unsubConfig: (() => void) | undefined;
+
+  constructor() {
+    const configLocal = leerConfigLocal();
+    if (configLocal) {
+      this.naves.set(configLocal.naves);
+      this.configActualizadoEn = configLocal.actualizadoEn;
+    }
+    const diaLocal = leerDiaLocal(this.fecha());
+    if (diaLocal) this.dia.set(diaLocal);
+
+    const alOcultar = () => {
+      if (document.visibilityState === 'hidden') this.flush();
+    };
+    const alSalir = () => this.flush();
+    document.addEventListener('visibilitychange', alOcultar);
+    window.addEventListener('beforeunload', alSalir);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('visibilitychange', alOcultar);
+      window.removeEventListener('beforeunload', alSalir);
+      this.cancelarDia();
+      this.cancelarConfig();
+      this.unsubDia?.();
+      this.unsubConfig?.();
+    });
+
+    void this.conectar();
+  }
+
+  setFecha(fecha: string): void {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha === this.fecha()) return;
+    void this.cambiarFecha(fecha);
+  }
+
+  setHoraCierre(hora: string): void {
+    if (!esHora(hora) || hora === this.dia().horaCierre) return;
+    this.editarDia((dia) => ({ ...dia, horaCierre: hora }));
+  }
+
+  setAjuste(valor: number | null): void {
+    if (valor === this.dia().ajuste) return;
+    this.editarDia((dia) => ({ ...dia, ajuste: valor }));
+  }
+
+  actualizarConteo(naveId: NaveId, hora: Hora, campo: CampoConteo, valor: number | null): void {
+    this.editarDia((dia) => {
+      const actual = dia.naves[naveId].horas[hora];
+      if (actual[campo] === valor) return dia;
+      return {
+        ...dia,
+        naves: {
+          ...dia.naves,
+          [naveId]: {
+            horas: {
+              ...dia.naves[naveId].horas,
+              [hora]: { ...actual, [campo]: valor },
+            },
+          },
+        },
+      };
+    });
+  }
+
+  actualizarCantidad(naveId: NaveId, hora: Hora, valor: number | null): void {
+    this.editarDia((dia) => {
+      const actual = dia.camara.horas[hora].naves[naveId];
+      if (actual.cantidad === valor) return dia;
+      return this.conCelda(dia, hora, naveId, { ...actual, cantidad: valor });
+    });
+  }
+
+  actualizarResponsableNave(naveId: NaveId, hora: Hora, responsable: string): void {
+    const texto = responsable.slice(0, 40);
+    this.editarDia((dia) => {
+      const actual = dia.camara.horas[hora].naves[naveId];
+      if (actual.responsable === texto) return dia;
+      return this.conCelda(dia, hora, naveId, { ...actual, responsable: texto });
+    });
+  }
+
+  actualizarResponsableCamara(hora: Hora, responsable: string): void {
+    const texto = responsable.slice(0, 40);
+    this.editarDia((dia) => {
+      if (dia.camara.horas[hora].responsableCamara === texto) return dia;
+      return {
+        ...dia,
+        camara: {
+          horas: {
+            ...dia.camara.horas,
+            [hora]: { ...dia.camara.horas[hora], responsableCamara: texto },
+          },
+        },
+      };
+    });
+  }
+
+  renombrarNave(id: NaveId, nombre: string): void {
+    const limpio = nombre.trim().slice(0, 40);
+    if (!limpio) return;
+    const actual = this.naves().find((nave) => nave.id === id);
+    if (!actual || actual.nombre === limpio) return;
+    this.naves.update((lista) =>
+      lista.map((nave) => (nave.id === id ? { ...nave, nombre: limpio } : nave)),
+    );
+    this.configActualizadoEn = new Date().toISOString();
+    this.marcarConfig();
+  }
+
+  flush(): void {
+    this.cancelarDia();
+    this.cancelarConfig();
+    if (this.diaGen !== this.savedDiaGen) void this.persistirDia();
+    if (this.configGen !== this.savedConfigGen) void this.persistirConfig();
+  }
+
+  private async conectar(): Promise<void> {
+    if (!firebaseConfigValida()) {
+      this.estado.set('local');
+      return;
+    }
+    this.estado.set('conectando');
+    try {
+      const { initializeApp } = await import('firebase/app');
+      const { getAuth, signInAnonymously } = await import('firebase/auth');
+      const firestore = await import('firebase/firestore');
+      const app: FirebaseApp = initializeApp(environment.firebase);
+      this.fs = firestore;
+      this.db = this.abrirFirestore(app, firestore);
+      await signInAnonymously(getAuth(app));
+      this.avisoAuth.set('');
+      this.escucharConfig();
+      this.escucharDia(this.fecha());
+    } catch (error) {
+      console.error(error);
+      this.db = null;
+      this.fs = null;
+      this.avisoAuth.set(mensajeError(error));
+      this.estado.set('local');
+    }
+  }
+
+  private abrirFirestore(app: FirebaseApp, fs: ModuloFirestore): Firestore {
+    try {
+      return fs.initializeFirestore(app, {
+        localCache: fs.persistentLocalCache({
+          tabManager: fs.persistentMultipleTabManager(),
+        }),
+      });
+    } catch (error) {
+      console.error(error);
+      return fs.getFirestore(app);
+    }
+  }
+
+  private async cambiarFecha(fecha: string): Promise<void> {
+    this.cancelarDia();
+    if (this.diaGen !== this.savedDiaGen) await this.persistirDia();
+    this.fecha.set(fecha);
+    this.diaGen = 0;
+    this.savedDiaGen = 0;
+    this.detalleError.set('');
+    this.dia.set(leerDiaLocal(fecha) ?? diaVacio(fecha));
+    this.unsubDia?.();
+    this.unsubDia = undefined;
+    if (this.db && this.fs) this.escucharDia(fecha);
+    else this.estado.set('local');
+  }
+
+  private escucharDia(fecha: string): void {
+    if (!this.db || !this.fs) return;
+    this.unsubDia?.();
+    const referencia = this.fs.doc(this.db, 'produccionDiaria', fecha);
+    this.unsubDia = this.fs.onSnapshot(
+      referencia,
+      (snap) => {
+        if (this.fecha() !== fecha || this.diaGen !== this.savedDiaGen) return;
+        if (!snap.exists()) {
+          const local = leerDiaLocal(fecha);
+          if (local?.actualizadoEn) {
+            this.dia.set(local);
+            this.diaGen += 1;
+            this.programarDia();
+          } else {
+            this.estado.set('sincronizado');
+          }
+          return;
+        }
+        const remoto = normalizarDia(fecha, snap.data());
+        const local = leerDiaLocal(fecha);
+        if (local && local.actualizadoEn > remoto.actualizadoEn) {
+          this.dia.set(local);
+          this.diaGen += 1;
+          this.programarDia();
+          return;
+        }
+        this.dia.set(remoto);
+        guardarDiaLocal(remoto);
+        this.detalleError.set('');
+        this.estado.set('sincronizado');
+      },
+      (error) => {
+        console.error(error);
+        this.detalleError.set(mensajeError(error));
+        this.estado.set('error');
+      },
+    );
+  }
+
+  private escucharConfig(): void {
+    if (!this.db || !this.fs) return;
+    const referencia = this.fs.doc(this.db, 'configuracion', 'naves');
+    this.unsubConfig?.();
+    this.unsubConfig = this.fs.onSnapshot(
+      referencia,
+      (snap) => {
+        if (this.configGen !== this.savedConfigGen) return;
+        if (!snap.exists()) {
+          if (this.configActualizadoEn) {
+            this.configGen += 1;
+            this.programarConfig();
+          }
+          return;
+        }
+        const data = snap.data();
+        const remotoEn = actualizadoDe(data);
+        if (this.configActualizadoEn > remotoEn) {
+          this.configGen += 1;
+          this.programarConfig();
+          return;
+        }
+        this.naves.set(normalizarNaves(data));
+        this.configActualizadoEn = remotoEn;
+        guardarConfigLocal(this.configActual());
+      },
+      (error) => {
+        console.error(error);
+        this.detalleError.set(mensajeError(error));
+        this.estado.set('error');
+      },
+    );
+  }
+
+  private editarDia(cambiar: (dia: DiaProduccion) => DiaProduccion): void {
+    const actualizadoEn = new Date().toISOString();
+    let cambio = false;
+    this.dia.update((dia) => {
+      const siguiente = cambiar(dia);
+      if (siguiente === dia) return dia;
+      cambio = true;
+      return { ...siguiente, fecha: this.fecha(), actualizadoEn };
+    });
+    if (cambio) this.marcarDia();
+  }
+
+  private conCelda(
+    dia: DiaProduccion,
+    hora: Hora,
+    naveId: NaveId,
+    celda: DiaProduccion['camara']['horas'][Hora]['naves'][NaveId],
+  ): DiaProduccion {
+    return {
+      ...dia,
+      camara: {
+        horas: {
+          ...dia.camara.horas,
+          [hora]: {
+            ...dia.camara.horas[hora],
+            naves: { ...dia.camara.horas[hora].naves, [naveId]: celda },
+          },
+        },
+      },
+    };
+  }
+
+  private marcarDia(): void {
+    this.diaGen += 1;
+    guardarDiaLocal(this.dia());
+    if (!this.db) {
+      this.savedDiaGen = this.diaGen;
+      this.estado.set('local');
+      return;
+    }
+    this.detalleError.set('');
+    this.estado.set('pendiente');
+    this.programarDia();
+  }
+
+  private marcarConfig(): void {
+    this.configGen += 1;
+    guardarConfigLocal(this.configActual());
+    if (!this.db) {
+      this.savedConfigGen = this.configGen;
+      return;
+    }
+    this.programarConfig();
+  }
+
+  private configActual(): ConfigNaves {
+    return { naves: this.naves(), actualizadoEn: this.configActualizadoEn };
+  }
+
+  private programarDia(): void {
+    this.cancelarDia();
+    this.diaTimer = setTimeout(() => void this.persistirDia(), DEBOUNCE_MS);
+  }
+
+  private programarConfig(): void {
+    this.cancelarConfig();
+    this.configTimer = setTimeout(() => void this.persistirConfig(), DEBOUNCE_MS);
+  }
+
+  private cancelarDia(): void {
+    if (this.diaTimer) clearTimeout(this.diaTimer);
+    this.diaTimer = null;
+  }
+
+  private cancelarConfig(): void {
+    if (this.configTimer) clearTimeout(this.configTimer);
+    this.configTimer = null;
+  }
+
+  private async persistirDia(): Promise<void> {
+    const gen = this.diaGen;
+    const fecha = this.fecha();
+    const dia = this.dia();
+    guardarDiaLocal(dia);
+    if (!this.db || !this.fs) {
+      if (this.fecha() === fecha) {
+        this.savedDiaGen = gen;
+        this.estado.set('local');
+      }
+      return;
+    }
+    this.estado.set('guardando');
+    try {
+      await this.fs.setDoc(this.fs.doc(this.db, 'produccionDiaria', fecha), dia);
+      if (this.fecha() === fecha && this.diaGen === gen) {
+        this.savedDiaGen = gen;
+        this.detalleError.set('');
+        this.estado.set('guardado');
+      }
+    } catch (error) {
+      console.error(error);
+      if (this.fecha() !== fecha) return;
+      this.detalleError.set(mensajeError(error));
+      this.estado.set('error');
+      this.diaTimer = setTimeout(() => {
+        if (this.fecha() === fecha && this.diaGen !== this.savedDiaGen) void this.persistirDia();
+      }, REINTENTO_MS);
+    }
+  }
+
+  private async persistirConfig(): Promise<void> {
+    const gen = this.configGen;
+    const config = this.configActual();
+    guardarConfigLocal(config);
+    if (!this.db || !this.fs) {
+      this.savedConfigGen = gen;
+      return;
+    }
+    try {
+      await this.fs.setDoc(this.fs.doc(this.db, 'configuracion', 'naves'), config);
+      if (this.configGen === gen) this.savedConfigGen = gen;
+    } catch (error) {
+      console.error(error);
+      this.detalleError.set(mensajeError(error));
+      this.estado.set('error');
+      this.configTimer = setTimeout(() => {
+        if (this.configGen !== this.savedConfigGen) void this.persistirConfig();
+      }, REINTENTO_MS);
+    }
+  }
+}

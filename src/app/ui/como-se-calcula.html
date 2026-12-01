@@ -1,0 +1,51 @@
+<details class="panel ayuda no-imprimir">
+  <summary>Cómo se calcula</summary>
+  <div class="ayuda-cuerpo">
+    <h3>En cada nave</h3>
+    <ul>
+      <li>
+        <strong>Huevos suelo</strong> se suman aparte. No entran en el cuadre ni en los porcentajes.
+      </li>
+      <li>
+        <strong>Cuadre:</strong> huevos buenos + rotos + sucios + chicos + grandes + deformados
+        tiene que ser igual a huevos totales. Si sobran o faltan, aparece la diferencia.
+      </li>
+      <li>
+        <strong>Hasta el cierre:</strong> suma desde las 6:00 hasta la hora de cierre, inclusive.
+        Por defecto el cierre es a las 18:00.
+      </li>
+      <li><strong>Total del día:</strong> la misma suma hasta las 19:00.</li>
+      <li>
+        <strong>% buenos, % rotos y % sucios</strong> son esa categoría dividida por huevos totales.
+        Si no hay totales, el porcentaje queda en blanco.
+      </li>
+    </ul>
+    <h3>En la cámara</h3>
+    <ul>
+      <li>
+        <strong>Subtotal</strong> de una nave en una hora: suma de las cantidades de esa nave desde
+        las 6:00 hasta esa hora.
+      </li>
+      <li>
+        <strong>TOTALES</strong> de una hora: suma de los cuatro subtotales. No es la suma de las
+        cantidades de esa hora sola.
+      </li>
+      <li>
+        Ejemplo de la planilla: a las 6:00 entran 124, 120, 140 y 116, y TOTALES marca 500. A las
+        8:00 la nave 1 suma 180 y su subtotal pasa a 304.
+      </li>
+      <li>
+        <strong>Ajuste:</strong> un número opcional que se suma al TOTALES de las 19:00. Si el papel
+        dice 6475 + 60, el total del día es 6535. Un ajuste negativo resta.
+      </li>
+    </ul>
+    <h3>En el resumen</h3>
+    <ul>
+      <li>Cada categoría suma las cuatro naves.</li>
+      <li>
+        La diferencia es el total de cámara (con ajuste) menos los huevos buenos del día. Cero
+        significa que coinciden.
+      </li>
+    </ul>
+  </div>
+</details>
