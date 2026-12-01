@@ -250,6 +250,7 @@
         (responsableCamara)="svc.actualizarResponsableCamara($event.hora, $event.valor)"
         (ajuste)="svc.setAjuste($event)"
         (recuento)="svc.setRecuentoReal($event.hora, $event.valor)"
+        (stockAyer)="svc.setStockAyer($event)"
         (aplicar)="svc.aplicarDesfase($event.naveId, $event.hora)"
         (ajusteNave)="svc.fijarAjusteNave($event.naveId, $event.hora, $event.valor)"
         (quitarAjustes)="svc.quitarAjustesHora($event)"

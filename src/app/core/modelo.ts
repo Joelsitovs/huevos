@@ -99,6 +99,11 @@ export interface DiaProduccion {
   lote: string;
   /** Opcional. Sale en la cabecera de la planilla de cada nave. */
   periodo: string;
+  /**
+   * Huevos que ya estaban en la cámara al empezar el día.
+   * null: todavía no se ha copiado el cierre de ayer.
+   */
+  stockAyer: number | null;
   naves: Record<NaveId, { horas: Record<Hora, ConteoHora> }>;
   camara: { horas: Record<Hora, CamaraHora> };
 }
@@ -121,6 +126,14 @@ export function esHora(valor: string): valor is Hora {
 
 export function esNaveId(valor: string): valor is NaveId {
   return (NAVE_IDS as readonly string[]).includes(valor);
+}
+
+export function fechaAnterior(fecha: string): string {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+  if (!partes) return fecha;
+  const dia = new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]));
+  dia.setDate(dia.getDate() - 1);
+  return hoyISO(dia);
 }
 
 export function hoyISO(fecha = new Date()): string {
@@ -219,6 +232,7 @@ export function diaVacio(fecha: string): DiaProduccion {
     nombre: '',
     lote: '',
     periodo: '',
+    stockAyer: null,
     naves: mapaNaves(() => ({ horas: horasConteoVacias() })),
     camara: {
       horas: mapaHoras(() => ({
@@ -286,6 +300,7 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
   dia.nombre = textoCorto(data['nombre'], 40).trim();
   dia.lote = textoCorto(data['lote'], 40).trim();
   dia.periodo = textoCorto(data['periodo'], 40).trim();
+  dia.stockAyer = 'stockAyer' in data ? enteroONull(data['stockAyer']) : null;
 
   const navesRaw = data['naves'];
   if (navesRaw && typeof navesRaw === 'object') {

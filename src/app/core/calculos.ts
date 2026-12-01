@@ -59,6 +59,8 @@ export interface FilaCamara {
   totales: number;
   esperado: number;
   recuentoReal: number | null;
+  /** Huevos físicos de esta hora menos el stock que ya estaba de ayer. */
+  netoHoy: number | null;
   diferenciaRecuento: number | null;
   responsableCamara: string;
 }
@@ -120,6 +122,8 @@ export interface ResumenDia {
 export interface ResumenRecuento {
   esperado: number;
   contado: number;
+  neto: number | null;
+  stockAyer: number;
   diferencia: number | null;
   horasContadas: number;
   horas: Array<{
@@ -199,13 +203,16 @@ export function filasCamara(dia: DiaProduccion): FilaCamara[] {
     }
     const totales = NAVE_IDS.reduce((suma, id) => suma + naves[id].subtotal, 0);
     const recuentoReal = origen.recuentoReal;
+    const stock = dia.stockAyer ?? 0;
+    const netoHoy = recuentoReal == null ? null : recuentoReal - stock;
     return {
       hora,
       naves,
       totales,
       esperado: totales,
       recuentoReal,
-      diferenciaRecuento: recuentoReal == null ? null : recuentoReal - totales,
+      netoHoy,
+      diferenciaRecuento: netoHoy == null ? null : netoHoy - totales,
       responsableCamara: origen.responsableCamara,
     };
   });
@@ -280,6 +287,20 @@ function cruceNave(
   };
 }
 
+/**
+ * Huevos que deberían seguir en la cámara al cerrar el día:
+ * el último recuento físico, o el stock de ayer más lo producido hoy.
+ */
+export function stockQueQueda(dia: DiaProduccion): number {
+  const filas = filasCamara(dia);
+  for (let indice = filas.length - 1; indice >= 0; indice -= 1) {
+    const contado = filas[indice]?.recuentoReal;
+    if (contado != null) return contado;
+  }
+  const producido = filas[filas.length - 1]?.totales ?? 0;
+  return (dia.stockAyer ?? 0) + producido + (dia.ajuste ?? 0);
+}
+
 export function totalCamara(dia: DiaProduccion): TotalCamara {
   const filas = filasCamara(dia);
   const bruto = filas[filas.length - 1]?.totales ?? 0;
@@ -323,9 +344,12 @@ export function resumenRecuento(dia: DiaProduccion): ResumenRecuento {
   }));
   const conRecuento = horas.filter((fila) => fila.contado != null);
   const ultimo = conRecuento[conRecuento.length - 1];
+  const stockAyer = dia.stockAyer ?? 0;
   return {
     esperado: ultimo?.esperado ?? 0,
     contado: ultimo?.contado ?? 0,
+    neto: ultimo?.contado == null ? null : ultimo.contado - stockAyer,
+    stockAyer,
     diferencia: ultimo?.diferencia ?? null,
     horasContadas: conRecuento.length,
     horas,

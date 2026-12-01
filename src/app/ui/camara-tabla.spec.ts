@@ -49,8 +49,9 @@ describe('CamaraTabla recuento', () => {
     const pastilla = fixture.nativeElement.querySelector('.pastilla') as HTMLElement;
 
     expect(texto).toContain('Recuento de cámara');
-    expect(texto).toContain('Esperado');
-    expect(texto).toContain('Contado');
+    expect(texto).toContain('Esperado hoy');
+    expect(texto).toContain('Físico');
+    expect(texto).toContain('Huevos de ayer en cámara');
     expect(texto).toContain('Diferencia');
     expect(pastilla.textContent?.trim()).toBe('Sin recuento');
     expect(pastilla.dataset['estado']).toBe('vacio');

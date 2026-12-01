@@ -8,7 +8,7 @@ rules_version = '2';
 // reglas se pasa de tamaño). Aquí se comprueba el sobre del documento.
 //
 // produccionDiaria/{YYYY-MM-DD}
-//   fecha, horaCierre, ajuste (int o null), actualizadoEn, nombre, lote, periodo, naves, camara
+//   fecha, horaCierre, ajuste (int o null), actualizadoEn, nombre, lote, periodo, stockAyer, naves, camara
 // configuracion/naves
 //   naves: 4 { id, nombre }, actualizadoEn
 //
@@ -26,7 +26,7 @@ service cloud.firestore {
     }
 
     function produccionValida(data, id) {
-      return data.keys().hasOnly(['fecha', 'horaCierre', 'ajuste', 'actualizadoEn', 'nombre', 'lote', 'periodo', 'naves', 'camara'])
+      return data.keys().hasOnly(['fecha', 'horaCierre', 'ajuste', 'actualizadoEn', 'nombre', 'lote', 'periodo', 'stockAyer', 'naves', 'camara'])
         && data.fecha is string
         && data.fecha == id
         && esFecha(data.fecha)
@@ -38,6 +38,7 @@ service cloud.firestore {
         && esTexto(data.nombre, 40)
         && esTexto(data.lote, 40)
         && esTexto(data.periodo, 40)
+        && (data.stockAyer == null || (data.stockAyer is int && data.stockAyer >= 0 && data.stockAyer <= 1000000))
         && data.naves is map
         && data.naves.keys().hasOnly(['nave1', 'nave2', 'nave3', 'nave5'])
         && data.camara is map

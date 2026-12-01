@@ -39,8 +39,15 @@
   } @else {
     <p class="cifra">{{ textoRecuento(resumen().recuento.diferencia) }}</p>
     <p class="nota">
-      En el último recuento hay {{ formatoNumero(resumen().recuento.contado) }} huevos en cámara y
-      las naves llevan {{ formatoNumero(resumen().recuento.esperado) }}.
+      @if (resumen().recuento.stockAyer > 0) {
+        Físico {{ formatoNumero(resumen().recuento.contado) }} − ayer
+        {{ formatoNumero(resumen().recuento.stockAyer) }} = de hoy
+        {{ formatoNumero(resumen().recuento.neto ?? 0) }}. Las naves llevan
+        {{ formatoNumero(resumen().recuento.esperado) }}.
+      } @else {
+        En el último recuento hay {{ formatoNumero(resumen().recuento.contado) }} huevos en cámara y
+        las naves llevan {{ formatoNumero(resumen().recuento.esperado) }}.
+      }
     </p>
     <ul>
       @for (hora of resumen().recuento.horas; track hora.hora) {
