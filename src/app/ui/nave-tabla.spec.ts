@@ -8,7 +8,7 @@ describe('NaveTabla', () => {
     await TestBed.configureTestingModule({ imports: [NaveTabla] }).compileComponents();
     const fixture = TestBed.createComponent(NaveTabla);
     const horas = horasConteoVacias();
-    horas['06:00'] = { ...conteoVacio(), totales: 10, buenos: 4 };
+    horas['06:00'] = { ...conteoVacio(), suelo: 10, anadidos: 10, rotos: 30 };
     fixture.componentRef.setInput('naveId', 'nave1');
     fixture.componentRef.setInput('nombre', 'Nave 1');
     fixture.componentRef.setInput('fechaTexto', '29 de noviembre de 2026');
@@ -17,7 +17,7 @@ describe('NaveTabla', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.textContent).toContain('Faltan 6');
-    expect(fixture.nativeElement.textContent).toContain('Huevos suelo');
+    expect(fixture.nativeElement.textContent).toContain('Superan el total por 10');
+    expect(fixture.nativeElement.textContent).toContain('Huevos añadidos');
   });
 });

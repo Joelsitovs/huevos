@@ -33,7 +33,7 @@ Los cambios se escriben solos, con una breve espera, y el indicador de la cabece
 
 ## Cálculos
 
-- En cada nave, buenos + rotos + sucios + chicos + grandes + deformados debe coincidir con huevos totales. Los huevos de suelo van aparte.
+- En cada nave, huevos totales = suelo + añadidos. Huevos buenos = totales − rotos − sucios − chicos − grandes − deformados.
 - El acumulado de cierre suma desde las 6:00 hasta la hora elegida (18:00 por defecto). El total del día llega hasta las 19:00.
 - En la cámara, el subtotal de una nave acumula desde las 6:00. TOTALES de esa hora es la suma de los cuatro subtotales.
 - El ajuste (por ejemplo `+60`) se suma al TOTALES de las 19:00: `6475 + 60 = 6535`.

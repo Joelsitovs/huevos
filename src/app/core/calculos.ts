@@ -1,8 +1,9 @@
 import {
-  CLASIFICACION,
+  CAMPOS_ENTRADA,
   HORA_FIN,
   HORAS,
   NAVE_IDS,
+  calcularConteo,
   type CampoConteo,
   type ConteoHora,
   type DiaProduccion,
@@ -12,6 +13,7 @@ import {
 
 export interface SumasConteo {
   suelo: number;
+  anadidos: number;
   totales: number;
   buenos: number;
   rotos: number;
@@ -71,6 +73,7 @@ export interface ResumenDia {
 
 const CAMPOS: CampoConteo[] = [
   'suelo',
+  'anadidos',
   'totales',
   'buenos',
   'rotos',
@@ -81,34 +84,33 @@ const CAMPOS: CampoConteo[] = [
 ];
 
 export function diferenciaFila(fila: ConteoHora): number | null {
-  const hayDatos = fila.totales != null || CLASIFICACION.some((campo) => fila[campo] != null);
-  if (!hayDatos) return null;
-  const clasificacion = CLASIFICACION.reduce((suma, campo) => suma + (fila[campo] ?? 0), 0);
-  return clasificacion - (fila.totales ?? 0);
+  const calculado = calcularConteo(fila);
+  if (calculado.totales == null) return null;
+  if ((calculado.buenos ?? 0) < 0) return -(calculado.buenos ?? 0);
+  return 0;
 }
 
 export function sumarHoras(horas: Record<Hora, ConteoHora>, hasta: Hora): SumasConteo {
   const sumas = sumasVacias();
   for (const hora of HORAS) {
     if (hora > hasta) break;
-    const fila = horas[hora];
+    const fila = calcularConteo(horas[hora]);
     for (const campo of CAMPOS) {
       const valor = fila[campo];
       if (valor == null) continue;
       sumas[campo] += valor;
-      if (campo !== 'suelo') sumas.tieneDatos = true;
     }
+    if (CAMPOS_ENTRADA.some((campo) => horas[hora][campo] != null)) sumas.tieneDatos = true;
   }
   return cerrarSumas(sumas);
 }
 
 export function vistaNave(horas: Record<Hora, ConteoHora>, horaCierre: Hora): VistaNave {
   return {
-    filas: HORAS.map((hora) => ({
-      hora,
-      conteo: horas[hora],
-      diferencia: diferenciaFila(horas[hora]),
-    })),
+    filas: HORAS.map((hora) => {
+      const conteo = calcularConteo(horas[hora]);
+      return { hora, conteo, diferencia: diferenciaFila(conteo) };
+    }),
     hastaCierre: sumarHoras(horas, horaCierre),
     dia: sumarHoras(horas, HORA_FIN),
   };
@@ -183,6 +185,7 @@ export function estadoCuadre(sumas: SumasConteo): 'vacio' | 'ok' | 'error' {
 function sumasVacias(): SumasConteo {
   return {
     suelo: 0,
+    anadidos: 0,
     totales: 0,
     buenos: 0,
     rotos: 0,
@@ -197,12 +200,15 @@ function sumasVacias(): SumasConteo {
 }
 
 function cerrarSumas(sumas: SumasConteo): SumasConteo {
-  const clasificacion =
-    sumas.buenos + sumas.rotos + sumas.sucios + sumas.chicos + sumas.grandes + sumas.deformados;
+  const totales = sumas.suelo + sumas.anadidos;
+  const defectos = sumas.rotos + sumas.sucios + sumas.chicos + sumas.grandes + sumas.deformados;
+  const buenos = sumas.tieneDatos ? totales - defectos : 0;
   return {
     ...sumas,
-    clasificacion,
-    diferencia: clasificacion - sumas.totales,
+    totales: sumas.tieneDatos ? totales : 0,
+    buenos,
+    clasificacion: sumas.tieneDatos ? buenos + defectos : 0,
+    diferencia: sumas.tieneDatos && buenos < 0 ? -buenos : 0,
   };
 }
 

@@ -20,8 +20,11 @@ rules_version = '2';
 //   actualizadoEn: string (ISO), 1–40 caracteres
 //   naves: map nave1, nave2, nave3, nave5
 //     horas: map 06:00 … 19:00
-//       suelo, totales, buenos, rotos, sucios, chicos, grandes, deformados:
+//       suelo, anadidos, rotos, sucios, chicos, grandes, deformados:
 //         int >= 0 o null
+//       totales: int >= 0 o null. Si hay datos, totales = suelo + anadidos (null cuenta 0)
+//       buenos: int (puede ser negativo) o null.
+//         Si hay datos, buenos = totales - rotos - sucios - chicos - grandes - deformados
 //   camara.horas[HH:00]:
 //     responsableCamara: string 0–40
 //     naves.naveX.cantidad: int >= 0 o null
@@ -55,12 +58,33 @@ service cloud.firestore {
       return valor is string && valor.size() <= max;
     }
 
+    function cero(valor) {
+      return valor == null ? 0 : valor;
+    }
+
+    function sinDatosNave(hora) {
+      return hora.suelo == null && hora.anadidos == null && hora.rotos == null
+        && hora.sucios == null && hora.chicos == null && hora.grandes == null
+        && hora.deformados == null;
+    }
+
+    function formulaNaveOk(hora) {
+      return (sinDatosNave(hora) && hora.totales == null && hora.buenos == null)
+        || (!sinDatosNave(hora)
+          && hora.totales == cero(hora.suelo) + cero(hora.anadidos)
+          && hora.buenos == hora.totales
+            - cero(hora.rotos) - cero(hora.sucios) - cero(hora.chicos)
+            - cero(hora.grandes) - cero(hora.deformados));
+    }
+
     function horaConteoOk(hora) {
       return hora is map
-        && hora.keys().hasOnly(['suelo', 'totales', 'buenos', 'rotos', 'sucios', 'chicos', 'grandes', 'deformados'])
-        && esConteo(hora.suelo) && esConteo(hora.totales) && esConteo(hora.buenos)
+        && hora.keys().hasOnly(['suelo', 'anadidos', 'totales', 'buenos', 'rotos', 'sucios', 'chicos', 'grandes', 'deformados'])
+        && esConteo(hora.suelo) && esConteo(hora.anadidos) && esConteo(hora.totales)
+        && esAjuste(hora.buenos)
         && esConteo(hora.rotos) && esConteo(hora.sucios) && esConteo(hora.chicos)
-        && esConteo(hora.grandes) && esConteo(hora.deformados);
+        && esConteo(hora.grandes) && esConteo(hora.deformados)
+        && formulaNaveOk(hora);
     }
 
     function horasConteoOk(horas) {
