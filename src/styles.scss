@@ -915,14 +915,14 @@ app-responsable {
 .responsable-form {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 0.45rem;
+  gap: 0.35rem;
   align-items: end;
 }
 
 .responsable-form label {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.2rem;
   min-width: 0;
   font-size: 0.68rem;
   font-weight: 750;
@@ -936,12 +936,13 @@ app-responsable {
   border: 1px solid var(--linea);
   border-radius: 12px;
   background: white;
-  padding: 0 0.7rem;
+  padding: 0 0.75rem;
   text-align: left;
 }
 
 .responsable-form button {
   min-height: 44px;
+  padding: 0 0.9rem;
   border-radius: 12px;
 }
 
@@ -950,23 +951,17 @@ app-responsable {
 }
 
 .nave-camara .responsable-form {
-  grid-template-columns: 1fr;
-}
-
-.nave-camara .responsable-form button {
-  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .responsable-fijo {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 44px;
-  margin: 0;
-  padding: 0.3rem 0.7rem;
-  border-radius: 12px;
-  background: #f7f3ea;
-  color: var(--tinta);
+  gap: 0.35rem;
+  min-height: 36px;
+  margin: 0.15rem 0 0;
+  color: var(--suave);
+  font-size: 0.92rem;
 }
 
 .candado {
@@ -984,61 +979,105 @@ app-responsable {
 
 .hora-bloqueo {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.55rem;
-  margin: 0 0 0.7rem;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--linea);
-  border-radius: 16px;
-  background: #fff8f3;
-  box-shadow: var(--sombra);
-}
-
-.hora-bloqueo p {
-  margin: 0;
-  font-weight: 750;
-}
-
-.desbloqueo-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
   gap: 0.45rem;
-  width: 100%;
-}
-
-.desbloqueo-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
-  min-width: 10rem;
-  font-size: 0.68rem;
-  font-weight: 750;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--suave);
-}
-
-.desbloqueo-form .entrada {
   min-height: 44px;
-  border: 1px solid var(--linea);
-  border-radius: 12px;
-  background: white;
-  padding: 0 0.7rem;
+  margin: 0 0 0.65rem;
+  padding: 0.3rem 0.45rem 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: #f7f3ea;
+  color: var(--suave);
+  font-size: 0.92rem;
+  font-weight: 650;
 }
 
-.responsable-pill {
+.hora-bloqueo.abierta {
+  background: #f4faf6;
+  color: var(--granja-oscura);
+}
+
+.btn-silencio {
   margin-left: auto;
+  min-height: 36px;
+  padding: 0 0.85rem;
   border-radius: 999px;
-  padding: 0.1rem 0.45rem;
-  background: var(--ok-fondo);
-  color: var(--ok);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  border-color: transparent;
+  background: white;
+  color: var(--granja-oscura);
+  font-size: 0.85rem;
+}
+
+.btn-silencio:hover {
+  background: #e7f3ec;
+}
+
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: end center;
+  padding: 1rem;
+  background: rgb(31 26 20 / 35%);
+}
+
+.hoja {
+  width: min(100%, 24rem);
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  padding: 1.1rem 1rem 1rem;
+  border-radius: 20px;
+  background: var(--tarjeta);
+  box-shadow: 0 16px 40px rgb(31 26 20 / 18%);
+}
+
+.hoja h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.hoja .entrada {
+  min-height: 52px;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: white;
+  padding: 0 0.9rem;
+  font-size: 1.05rem;
+}
+
+.hoja-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.hoja-acciones .btn-silencio {
+  margin: 0;
+  min-height: 48px;
+  border: 1px solid var(--linea);
+}
+
+.hoja-acciones button[type='submit'] {
+  min-height: 48px;
+  border-radius: 999px;
+  background: var(--granja);
+  border-color: var(--granja);
+  color: white;
+}
+
+.hoja-acciones button[type='submit']:hover {
+  background: var(--granja-oscura);
+  color: white;
+}
+
+.entrada:disabled,
+.hora-panel .entrada:disabled,
+.camara-vista .entrada:disabled {
+  background: #f6f1e8;
+  color: var(--suave);
+  border-color: transparent;
+  opacity: 1;
 }
 
 .rejilla-hora label,

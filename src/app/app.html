@@ -189,36 +189,44 @@
     </div>
   </nav>
 
-  @if (horaPasada()) {
-    <section class="hora-bloqueo no-imprimir" aria-label="Bloqueo de la hora">
-      @if (claveDesbloqueo() !== claveVista()) {
-        @if (pidiendoClave() !== claveVista()) {
-          <p>Esta hora ya pasó.</p>
-          <button type="button" (click)="pedirDesbloqueo()">
-            <span class="candado" aria-hidden="true">🔒</span>
-            Desbloquear
-          </button>
-        } @else {
-          <form class="desbloqueo-form" (submit)="confirmarDesbloqueo($event)">
-            <label>
-              Quién desbloquea
-              <input
-                class="entrada"
-                [value]="nombreDesbloqueo()"
-                maxlength="40"
-                autocomplete="name"
-                (input)="escribirDesbloqueo($event)"
-              />
-            </label>
-            <button type="submit" [disabled]="!nombreDesbloqueo().trim()">Confirmar</button>
-            <button type="button" class="enlace" (click)="cancelarDesbloqueo()">Cancelar</button>
-          </form>
-        }
-      } @else {
-        <p>Hora desbloqueada para corregir.</p>
-        <button type="button" (click)="bloquearDeNuevo()">Bloquear</button>
-      }
-    </section>
+  @if (horaPasada() && claveDesbloqueo() !== claveVista()) {
+    <div class="hora-bloqueo no-imprimir">
+      <span class="candado" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path
+            fill="currentColor"
+            d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z"
+          />
+        </svg>
+      </span>
+      <span>Hora cerrada</span>
+      <button type="button" class="btn-silencio" (click)="pedirDesbloqueo()">Desbloquear</button>
+    </div>
+    @if (pidiendoClave() === claveVista()) {
+      <div class="velo" (click)="cancelarDesbloqueo()">
+        <form class="hoja" (click)="$event.stopPropagation()" (submit)="confirmarDesbloqueo($event)">
+          <p class="eyebrow">Corregir</p>
+          <h3>¿Quién desbloquea?</h3>
+          <input
+            class="entrada"
+            [value]="nombreDesbloqueo()"
+            maxlength="40"
+            autocomplete="name"
+            aria-label="Quién desbloquea"
+            (input)="escribirDesbloqueo($event)"
+          />
+          <div class="hoja-acciones">
+            <button type="button" class="btn-silencio" (click)="cancelarDesbloqueo()">Cancelar</button>
+            <button type="submit" [disabled]="!nombreDesbloqueo().trim()">Desbloquear</button>
+          </div>
+        </form>
+      </div>
+    }
+  } @else if (horaPasada()) {
+    <div class="hora-bloqueo abierta no-imprimir">
+      <span>Editando esta hora</span>
+      <button type="button" class="btn-silencio" (click)="bloquearDeNuevo()">Bloquear</button>
+    </div>
   }
 
   <main id="planilla">
