@@ -799,6 +799,62 @@ table.planilla {
   margin-top: 0.8rem;
 }
 
+.recuento,
+.recuento-resumen {
+  margin-top: 0.9rem;
+}
+
+.recuento {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--linea);
+}
+
+.recuento h3,
+.recuento h4,
+.recuento-resumen h3 {
+  margin: 0.45rem 0;
+}
+
+.estado-recuento {
+  margin: 0.25rem 0;
+  font-weight: 800;
+}
+
+.estado-recuento[data-estado='0'] {
+  color: var(--ok);
+}
+
+.estado-recuento[data-estado]:not([data-estado='0']) {
+  color: var(--alerta);
+}
+
+.nave-cruce {
+  margin-top: 0.45rem;
+}
+
+.nave-cruce p {
+  margin: 0.15rem 0;
+}
+
+.nave-cruce.alerta,
+.nave-cruce.coincide {
+  background: #fff4e8;
+  border-radius: 12px;
+  padding: 0.55rem 0.7rem;
+}
+
+.aviso-fisico {
+  margin: 0.7rem 0 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  background: var(--aviso);
+}
+
+.recuento-resumen ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
 @media (min-width: 720px) {
   .toolbar {
     grid-template-columns: 190px 140px 1fr;

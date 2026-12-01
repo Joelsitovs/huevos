@@ -127,6 +127,21 @@ export class ProduccionService {
     this.editarDia((dia) => ({ ...dia, horaCierre: hora }));
   }
 
+  setRecuentoReal(hora: Hora, valor: number | null): void {
+    this.editarDia((dia) => {
+      if (dia.camara.horas[hora].recuentoReal === valor) return dia;
+      return {
+        ...dia,
+        camara: {
+          horas: {
+            ...dia.camara.horas,
+            [hora]: { ...dia.camara.horas[hora], recuentoReal: valor },
+          },
+        },
+      };
+    });
+  }
+
   setAjuste(valor: number | null): void {
     if (valor === this.dia().ajuste) return;
     this.editarDia((dia) => ({ ...dia, ajuste: valor }));

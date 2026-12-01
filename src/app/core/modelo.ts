@@ -83,6 +83,8 @@ export interface CamaraCelda {
 export interface CamaraHora {
   naves: Record<NaveId, CamaraCelda>;
   responsableCamara: string;
+  /** Huevos contados físicamente en la cámara al cerrar esa hora. */
+  recuentoReal: number | null;
 }
 
 export interface DiaProduccion {
@@ -191,6 +193,7 @@ export function diaVacio(fecha: string): DiaProduccion {
     camara: {
       horas: mapaHoras(() => ({
         responsableCamara: '',
+        recuentoReal: null,
         naves: mapaNaves(() => ({ cantidad: null, responsable: '' })),
       })),
     },
@@ -277,6 +280,7 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
         if (!fila || typeof fila !== 'object') continue;
         const filaData = fila as Record<string, unknown>;
         dia.camara.horas[hora].responsableCamara = textoCorto(filaData['responsableCamara'], 40);
+        dia.camara.horas[hora].recuentoReal = enteroONull(filaData['recuentoReal']);
         const celdasRaw = filaData['naves'];
         if (!celdasRaw || typeof celdasRaw !== 'object') continue;
         const celdas = celdasRaw as Record<string, unknown>;
