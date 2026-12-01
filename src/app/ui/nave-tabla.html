@@ -46,6 +46,12 @@
         }
       }
     </div>
+    <app-responsable
+      [valor]="responsable()"
+      [clave]="fila.hora"
+      etiqueta="Responsable de esta hora"
+      (fijado)="fijarResponsable.emit($event)"
+    />
   </article>
 }
 

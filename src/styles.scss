@@ -895,8 +895,96 @@ table.planilla {
 
 .nave-mini h3,
 .nave-mini .ancho,
-.ancho-campo {
+.ancho-campo,
+app-responsable {
   grid-column: 1 / -1;
+}
+
+app-responsable {
+  display: block;
+  margin-top: 0.65rem;
+}
+
+.responsable-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.45rem;
+  align-items: end;
+}
+
+.responsable-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.responsable-form .entrada {
+  min-height: 44px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: white;
+  padding: 0 0.7rem;
+  text-align: left;
+}
+
+.responsable-form button {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.responsable-form button:disabled {
+  opacity: 0.4;
+}
+
+.nave-camara .responsable-form {
+  grid-template-columns: 1fr;
+}
+
+.nave-camara .responsable-form button {
+  width: 100%;
+}
+
+.responsable-fijo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: 12px;
+  background: #f7f3ea;
+  color: var(--tinta);
+}
+
+.candado {
+  display: inline-flex;
+  color: var(--granja);
+}
+
+.responsable-nombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 750;
+}
+
+.responsable-pill {
+  margin-left: auto;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  background: var(--ok-fondo);
+  color: var(--ok);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .rejilla-hora label,

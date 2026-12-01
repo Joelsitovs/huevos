@@ -17,18 +17,12 @@
         <strong>{{ entradas == null ? '—' : formatoNumero(entradas) }}</strong>
         <small>huevos buenos</small>
       </article>
-      <label class="campo">
-        Responsable
-        <input
-          appValor
-          class="entrada entrada-texto"
-          [appValor]="fila.responsableCamara"
-          maxlength="40"
-          autocomplete="off"
-          [attr.aria-label]="fila.hora + ' responsable de cámara'"
-          (appValorChange)="alResponsableCamara(fila.hora, $event)"
-        />
-      </label>
+      <app-responsable
+        [valor]="fila.responsableCamara"
+        [clave]="fila.hora"
+        etiqueta="Responsable de cámara"
+        (fijado)="responsableCamara.emit({ hora: fila.hora, valor: $event })"
+      />
     </section>
 
     <div class="naves-camara">
@@ -45,18 +39,12 @@
               <strong>{{ formatoNumero(fila.naves[nave.id].subtotal) }}</strong>
             </p>
           </div>
-          <label>
-            Responsable
-            <input
-              appValor
-              class="entrada entrada-texto"
-              [appValor]="fila.naves[nave.id].responsable"
-              maxlength="40"
-              autocomplete="off"
-              [attr.aria-label]="fila.hora + ' responsable ' + nave.nombre"
-              (appValorChange)="alResponsable(fila.hora, nave.id, $event)"
-            />
-          </label>
+          <app-responsable
+            [valor]="fila.naves[nave.id].responsable"
+            [clave]="fila.hora + nave.id"
+            etiqueta="Responsable"
+            (fijado)="responsable.emit({ hora: fila.hora, naveId: nave.id, valor: $event })"
+          />
         </article>
       }
     </div>

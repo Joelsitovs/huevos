@@ -11,11 +11,12 @@ import {
   type NaveId,
 } from '../core/modelo';
 import { bajarEnTabla } from './foco-tabla';
+import { ResponsableCampo } from './responsable-campo';
 import { ValorInput } from './valor-input';
 
 @Component({
   selector: 'app-camara-tabla',
-  imports: [ValorInput],
+  imports: [ValorInput, ResponsableCampo],
   templateUrl: './camara-tabla.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

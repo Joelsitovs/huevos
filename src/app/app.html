@@ -177,7 +177,9 @@
           [horaCierre]="svc.dia().horaCierre"
           [horas]="svc.dia().naves[nave.id].horas"
           [hora]="hora()"
+          [responsable]="svc.dia().camara.horas[hora()].naves[nave.id].responsable"
           (cambio)="svc.actualizarConteo(nave.id, $event.hora, $event.campo, $event.valor)"
+          (fijarResponsable)="svc.actualizarResponsableNave(nave.id, hora(), $event)"
         />
       </section>
     }

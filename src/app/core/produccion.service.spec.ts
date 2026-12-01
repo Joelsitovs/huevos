@@ -50,4 +50,29 @@ describe('ProduccionService', () => {
     expect(filasCamara(svc.dia())[0]?.naves.nave1.cantidad).toBe(200);
     expect(filasCamara(svc.dia())[0]?.diferenciaRecuento).toBe(5);
   });
+
+  it('fija el responsable de cada hora y no deja cambiarlo', () => {
+    const svc = TestBed.inject(ProduccionService);
+    svc.setFecha('2026-12-01');
+    svc.fijarNombre('Joel');
+    svc.actualizarConteo('nave1', '10:00', 'anadidos', 10);
+    svc.actualizarCantidad('nave1', '10:00', 10);
+
+    expect(svc.dia().camara.horas['10:00'].naves.nave1.responsable).toBe('');
+    expect(svc.dia().camara.horas['10:00'].responsableCamara).toBe('');
+
+    svc.actualizarResponsableNave('nave1', '10:00', 'Ana');
+    svc.actualizarResponsableNave('nave1', '10:00', 'Luis');
+    svc.actualizarResponsableNave('nave2', '10:00', 'Marta');
+    svc.actualizarResponsableCamara('10:00', 'Joel');
+    svc.actualizarResponsableCamara('10:00', 'Otra');
+    svc.actualizarResponsableNave('nave1', '11:00', 'Pedro');
+
+    const aLas10 = svc.dia().camara.horas['10:00'];
+    expect(aLas10.naves.nave1.responsable).toBe('Ana');
+    expect(aLas10.naves.nave2.responsable).toBe('Marta');
+    expect(aLas10.responsableCamara).toBe('Joel');
+    expect(svc.dia().camara.horas['11:00'].naves.nave1.responsable).toBe('Pedro');
+    expect(svc.dia().camara.horas['11:00'].responsableCamara).toBe('');
+  });
 });

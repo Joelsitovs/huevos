@@ -274,35 +274,28 @@ export class ProduccionService {
   actualizarCantidad(naveId: NaveId, hora: Hora, valor: number | null): void {
     this.editarDia((dia) => {
       const actual = dia.camara.horas[hora].naves[naveId];
-      const responsable = actual.responsable.trim() ? actual.responsable : this.nombre();
-      const camara = dia.camara.horas[hora].responsableCamara.trim()
-        ? dia.camara.horas[hora].responsableCamara
-        : this.nombre();
-      if (actual.cantidad === valor && actual.responsable === responsable && dia.camara.horas[hora].responsableCamara === camara) {
-        return dia;
-      }
-      return this.conCelda(
-        { ...dia, camara: { horas: { ...dia.camara.horas, [hora]: { ...dia.camara.horas[hora], responsableCamara: camara } } } },
-        hora,
-        naveId,
-        { ...actual, cantidad: valor, responsable },
-      );
+      if (actual.cantidad === valor) return dia;
+      return this.conCelda(dia, hora, naveId, { ...actual, cantidad: valor });
     });
   }
 
+  /** Fija el responsable de esa nave y hora. Si ya hay uno, no se cambia. */
   actualizarResponsableNave(naveId: NaveId, hora: Hora, responsable: string): void {
-    const texto = responsable.slice(0, 40);
+    const texto = responsable.trim().slice(0, 40);
+    if (!texto) return;
     this.editarDia((dia) => {
       const actual = dia.camara.horas[hora].naves[naveId];
-      if (actual.responsable === texto) return dia;
+      if (actual.responsable.trim()) return dia;
       return this.conCelda(dia, hora, naveId, { ...actual, responsable: texto });
     });
   }
 
+  /** Fija el responsable de cámara de esa hora. Si ya hay uno, no se cambia. */
   actualizarResponsableCamara(hora: Hora, responsable: string): void {
-    const texto = responsable.slice(0, 40);
+    const texto = responsable.trim().slice(0, 40);
+    if (!texto) return;
     this.editarDia((dia) => {
-      if (dia.camara.horas[hora].responsableCamara === texto) return dia;
+      if (dia.camara.horas[hora].responsableCamara.trim()) return dia;
       return {
         ...dia,
         camara: {
