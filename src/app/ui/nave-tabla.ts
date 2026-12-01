@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
-import { estadoCuadre, vistaNave, type SumasConteo } from '../core/calculos';
+import { estadoCuadre, sumarHoras, vistaNave, type SumasConteo } from '../core/calculos';
 import { formatoNumero, formatoPorcentaje, textoDescuadre } from '../core/formato';
 import {
   CAMPOS_CONTEO,
@@ -46,10 +46,11 @@ export class NaveTabla {
   protected readonly textoDescuadre = textoDescuadre;
   protected readonly estadoCuadre = estadoCuadre;
   protected readonly bajar = bajarEnTabla;
-  protected readonly alcance = signal<'cierre' | 'dia'>('cierre');
+  protected readonly alcance = signal<'hora' | 'dia'>('hora');
   protected readonly vista = computed(() => vistaNave(this.horas(), this.horaCierre()));
+  protected readonly hastaSeleccion = computed(() => sumarHoras(this.horas(), this.hora()));
   protected readonly sumas = computed(() =>
-    this.alcance() === 'cierre' ? this.vista().hastaCierre : this.vista().dia,
+    this.alcance() === 'hora' ? this.hastaSeleccion() : this.vista().dia,
   );
   protected readonly categorias: Array<{ clave: CampoConteo; etiqueta: string; porcentaje: boolean }> = [
     { clave: 'buenos', etiqueta: 'Buenos', porcentaje: true },
