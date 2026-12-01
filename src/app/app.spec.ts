@@ -54,5 +54,6 @@ describe('App', () => {
     expect(compiled.textContent).toContain('CSV de esta nave');
     expect(compiled.textContent).toContain('CSV de las 4 naves');
     expect(compiled.textContent).toContain('Imprimir');
+    expect(compiled.querySelector('[aria-label="Abrir calculadora"]')).not.toBeNull();
   });
 });

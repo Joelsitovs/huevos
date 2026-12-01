@@ -1,0 +1,70 @@
+@if (!abierta()) {
+  <button
+    #fab
+    type="button"
+    class="calc-fab no-imprimir"
+    aria-expanded="false"
+    aria-controls="calculadora"
+    aria-label="Abrir calculadora"
+    (click)="alternar()"
+  >
+    <svg lucideCalculator [size]="22" [strokeWidth]="2" aria-hidden="true"></svg>
+  </button>
+}
+
+@if (abierta()) {
+  <div class="calc-velo no-imprimir" (click)="cerrar()">
+    <section
+      #panel
+      id="calculadora"
+      class="calc-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Calculadora"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+      (keydown)="tecla($event)"
+    >
+      <header class="calc-cabeza">
+        <h2>Calculadora</h2>
+        <button type="button" class="btn-silencio con-icono" (click)="cerrar()">
+          <svg lucideX [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+          Cerrar
+        </button>
+      </header>
+
+      <div class="calc-pantalla" aria-live="polite">
+        <p class="calc-expr">{{ expresionVisible() }}</p>
+        <p class="calc-res" [class.error]="error()">{{ lineaResultado() }}</p>
+      </div>
+
+      <button type="button" class="calc-copiar con-icono" (click)="copiar()" [disabled]="!textoCopiable()">
+        <svg lucideCopy [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+        {{ aviso() || 'Copiar resultado' }}
+      </button>
+
+      <div class="calc-teclas">
+        <button type="button" class="calc-fn" (click)="limpiar()" aria-label="Borrar todo">C</button>
+        <button type="button" class="calc-fn" (click)="borrar()" aria-label="Borrar último dígito">
+          <svg lucideDelete [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+        </button>
+        <button type="button" class="calc-op" (click)="operador('÷')" aria-label="Dividir">÷</button>
+        <button type="button" class="calc-op" (click)="operador('×')" aria-label="Multiplicar">×</button>
+        <button type="button" (click)="digito('7')">7</button>
+        <button type="button" (click)="digito('8')">8</button>
+        <button type="button" (click)="digito('9')">9</button>
+        <button type="button" class="calc-op" (click)="operador('−')" aria-label="Restar">−</button>
+        <button type="button" (click)="digito('4')">4</button>
+        <button type="button" (click)="digito('5')">5</button>
+        <button type="button" (click)="digito('6')">6</button>
+        <button type="button" class="calc-op" (click)="operador('+')" aria-label="Sumar">+</button>
+        <button type="button" (click)="digito('1')">1</button>
+        <button type="button" (click)="digito('2')">2</button>
+        <button type="button" (click)="digito('3')">3</button>
+        <button type="button" class="calc-igual" (click)="igual()" aria-label="Igual">=</button>
+        <button type="button" class="calc-cero" (click)="digito('0')">0</button>
+        <button type="button" class="calc-punto" (click)="punto()" aria-label="Punto decimal">.</button>
+      </div>
+    </section>
+  </div>
+}
