@@ -205,6 +205,7 @@ export class ProduccionService {
       const { getAuth, signInAnonymously } = await import('firebase/auth');
       const firestore = await import('firebase/firestore');
       const app: FirebaseApp = initializeApp(environment.firebase);
+      await this.activarAnalytics(app);
       this.fs = firestore;
       this.db = this.abrirFirestore(app, firestore);
       await signInAnonymously(getAuth(app));
@@ -217,6 +218,15 @@ export class ProduccionService {
       this.fs = null;
       this.avisoAuth.set(mensajeError(error));
       this.estado.set('local');
+    }
+  }
+
+  private async activarAnalytics(app: FirebaseApp): Promise<void> {
+    try {
+      const { getAnalytics, isSupported } = await import('firebase/analytics');
+      if (await isSupported()) getAnalytics(app);
+    } catch (error) {
+      console.error(error);
     }
   }
 
