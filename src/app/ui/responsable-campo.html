@@ -9,7 +9,7 @@
       </svg>
     </span>
     <span class="responsable-nombre">{{ valor() }}</span>
-    <span class="responsable-pill">Bloqueado</span>
+    <span class="sr-only">Bloqueado</span>
   </p>
 } @else if (!bloqueada()) {
   <form class="responsable-form" (submit)="confirmar($event)">
