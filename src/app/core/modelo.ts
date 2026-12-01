@@ -25,25 +25,29 @@ export type NaveId = (typeof NAVE_IDS)[number];
 
 export const CAMPOS_CONTEO = [
   { clave: 'suelo', etiqueta: 'Huevos suelo', corto: 'Suelo' },
+  { clave: 'anadidos', etiqueta: 'Huevos añadidos', corto: 'Añadidos' },
   { clave: 'totales', etiqueta: 'Huevos totales', corto: 'Totales' },
-  { clave: 'buenos', etiqueta: 'Huevos buenos', corto: 'Buenos' },
   { clave: 'rotos', etiqueta: 'Huevos rotos', corto: 'Rotos' },
   { clave: 'sucios', etiqueta: 'Huevos sucios', corto: 'Sucios' },
   { clave: 'chicos', etiqueta: 'Huevos chicos', corto: 'Chicos' },
   { clave: 'grandes', etiqueta: 'Huevos grandes', corto: 'Grandes' },
   { clave: 'deformados', etiqueta: 'H. deformados', corto: 'Deform.' },
+  { clave: 'buenos', etiqueta: 'Huevos buenos', corto: 'Buenos' },
 ] as const;
 
 export type CampoConteo = (typeof CAMPOS_CONTEO)[number]['clave'];
 
-export const CLASIFICACION = [
-  'buenos',
+export const CAMPOS_ENTRADA = [
+  'suelo',
+  'anadidos',
   'rotos',
   'sucios',
   'chicos',
   'grandes',
   'deformados',
 ] as const satisfies readonly CampoConteo[];
+
+export const DEFECTOS = ['rotos', 'sucios', 'chicos', 'grandes', 'deformados'] as const satisfies readonly CampoConteo[];
 
 export const ETIQUETA_ESTACION: Record<NaveId, string> = {
   nave1: 'Estación NAVE1',
@@ -61,6 +65,7 @@ export const NOMBRE_DEFAULT: Record<NaveId, string> = {
 
 export interface ConteoHora {
   suelo: number | null;
+  anadidos: number | null;
   totales: number | null;
   buenos: number | null;
   rotos: number | null;
@@ -134,6 +139,7 @@ export function fechaLarga(iso: string): string {
 export function conteoVacio(): ConteoHora {
   return {
     suelo: null,
+    anadidos: null,
     totales: null,
     buenos: null,
     rotos: null,
@@ -142,6 +148,15 @@ export function conteoVacio(): ConteoHora {
     grandes: null,
     deformados: null,
   };
+}
+
+/** Totales = suelo + añadidos. Buenos = totales − rotos − sucios − chicos − grandes − deformados. */
+export function calcularConteo(fila: ConteoHora): ConteoHora {
+  const hayDatos = CAMPOS_ENTRADA.some((campo) => fila[campo] != null);
+  if (!hayDatos) return { ...fila, totales: null, buenos: null };
+  const totales = (fila.suelo ?? 0) + (fila.anadidos ?? 0);
+  const defectos = DEFECTOS.reduce((suma, campo) => suma + (fila[campo] ?? 0), 0);
+  return { ...fila, totales, buenos: totales - defectos };
 }
 
 function mapaHoras<T>(crear: () => T): Record<Hora, T> {
@@ -215,12 +230,13 @@ function textoCorto(valor: unknown, max: number): string {
 
 function normalizarConteo(raw: unknown): ConteoHora {
   const conteo = conteoVacio();
-  if (!raw || typeof raw !== 'object') return conteo;
+  if (!raw || typeof raw !== 'object') return calcularConteo(conteo);
   const data = raw as Record<string, unknown>;
-  for (const campo of CAMPOS_CONTEO) {
-    conteo[campo.clave] = enteroONull(data[campo.clave]);
+  for (const campo of CAMPOS_ENTRADA) {
+    conteo[campo] = enteroONull(data[campo]);
   }
-  return conteo;
+  if (!('anadidos' in data)) conteo.anadidos = enteroONull(data['totales']);
+  return calcularConteo(conteo);
 }
 
 export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {

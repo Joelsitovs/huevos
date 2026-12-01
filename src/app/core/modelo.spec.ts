@@ -34,8 +34,9 @@ describe('normalizar', () => {
     expect(dia.fecha).toBe('2026-11-29');
     expect(dia.horaCierre).toBe('18:00');
     expect(dia.ajuste).toBeNull();
+    expect(dia.naves.nave1.horas['06:00'].anadidos).toBe(10);
     expect(dia.naves.nave1.horas['06:00'].totales).toBe(10);
-    expect(dia.naves.nave1.horas['06:00'].buenos).toBeNull();
+    expect(dia.naves.nave1.horas['06:00'].buenos).toBe(10);
     expect(dia.naves.nave1.horas['06:00'].suelo).toBeNull();
     expect(dia.naves.nave5.horas['19:00'].totales).toBeNull();
     expect(dia.camara.horas['19:00'].naves.nave1.cantidad).toBeNull();

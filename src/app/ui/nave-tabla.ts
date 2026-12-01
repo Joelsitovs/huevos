@@ -43,6 +43,10 @@ export class NaveTabla {
   protected readonly bajar = bajarEnTabla;
   protected readonly vista = computed(() => vistaNave(this.horas(), this.horaCierre()));
 
+  protected esCalculado(clave: CampoConteo): boolean {
+    return clave === 'totales' || clave === 'buenos';
+  }
+
   protected alCambiar(hora: Hora, campo: CampoConteo, raw: string): void {
     const valor = parseConteo(raw);
     if (valor === undefined) return;

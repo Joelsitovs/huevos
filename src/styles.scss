@@ -372,6 +372,31 @@ button:active {
   margin-top: 0.7rem;
 }
 
+.dato-calc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.dato-calc strong {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 0.7rem;
+  border-radius: 10px;
+  background: #f4faf6;
+  color: var(--granja-oscura);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .fichas .entrada {
   border: 1px solid var(--linea);
   background: white;

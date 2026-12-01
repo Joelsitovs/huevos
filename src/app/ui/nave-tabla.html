@@ -7,8 +7,8 @@
 </header>
 
 <p class="leyenda">
-  Suelo se suma aparte. El cuadre comprueba que buenos + rotos + sucios + chicos + grandes +
-  deformados sea igual a huevos totales.
+  Huevos totales = suelo + añadidos. Huevos buenos = totales − rotos − sucios − chicos − grandes −
+  deformados. Si los desperfectos pasan del total, se avisa.
 </p>
 
 <div class="fichas">
@@ -26,19 +26,28 @@
       </div>
       <div class="rejilla">
         @for (campo of campos; track campo.clave) {
-          <label>
-            {{ campo.etiqueta }}
-            <input
-              appValor
-              class="entrada"
-              [appValor]="fila.conteo[campo.clave]"
-              [appSeleccionar]="true"
-              inputmode="numeric"
-              autocomplete="off"
-              [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
-              (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
-            />
-          </label>
+          @if (esCalculado(campo.clave)) {
+            <p class="dato-calc">
+              <span>{{ campo.etiqueta }}</span>
+              <strong [class.cero]="fila.conteo[campo.clave] === 0">{{
+                textoCelda(fila.conteo[campo.clave])
+              }}</strong>
+            </p>
+          } @else {
+            <label>
+              {{ campo.etiqueta }}
+              <input
+                appValor
+                class="entrada"
+                [appValor]="fila.conteo[campo.clave]"
+                [appSeleccionar]="true"
+                inputmode="numeric"
+                autocomplete="off"
+                [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
+                (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
+              />
+            </label>
+          }
         }
       </div>
     </article>
@@ -70,19 +79,25 @@
         <tr [class.descuadre]="fila.diferencia !== null && fila.diferencia !== 0">
           <th scope="row">{{ fila.hora }}</th>
           @for (campo of campos; track campo.clave) {
-            <td>
-              <input
-                appValor
-                class="entrada solo-pantalla"
-                [appValor]="fila.conteo[campo.clave]"
-                [appSeleccionar]="true"
-                inputmode="numeric"
-                autocomplete="off"
-                [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
-                (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
-              />
-              <span class="solo-print">{{ textoCelda(fila.conteo[campo.clave]) }}</span>
-            </td>
+            @if (esCalculado(campo.clave)) {
+              <td class="calculado" [class.cero]="fila.conteo[campo.clave] === 0">
+                {{ textoCelda(fila.conteo[campo.clave]) }}
+              </td>
+            } @else {
+              <td>
+                <input
+                  appValor
+                  class="entrada solo-pantalla"
+                  [appValor]="fila.conteo[campo.clave]"
+                  [appSeleccionar]="true"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  [attr.aria-label]="fila.hora + ' ' + campo.etiqueta"
+                  (appValorChange)="alCambiar(fila.hora, campo.clave, $event)"
+                />
+                <span class="solo-print">{{ textoCelda(fila.conteo[campo.clave]) }}</span>
+              </td>
+            }
           }
           <td class="cuadre">
             @if (fila.diferencia === null) {

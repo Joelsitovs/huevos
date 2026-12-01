@@ -21,8 +21,7 @@ export function formatoConSigno(valor: number): string {
 
 export function textoDescuadre(diferencia: number): string {
   if (diferencia === 0) return 'Cuadra';
-  if (diferencia > 0) return `Sobran ${formatoNumero(diferencia)}`;
-  return `Faltan ${formatoNumero(Math.abs(diferencia))}`;
+  return `Superan el total por ${formatoNumero(Math.abs(diferencia))}`;
 }
 
 export function textoDiferenciaCamara(diferencia: number): string {

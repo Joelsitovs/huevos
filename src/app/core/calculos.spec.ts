@@ -45,32 +45,44 @@ describe('cámara', () => {
 });
 
 describe('naves', () => {
-  it('deja los huevos de suelo fuera del cuadre', () => {
+  it('suma el suelo a lo añadido y resta los desperfectos de los buenos', () => {
     const horas = horasConteoVacias();
-    horas['06:00'] = { ...conteoVacio(), suelo: 50, totales: 10, buenos: 10 };
+    horas['06:00'] = {
+      ...conteoVacio(),
+      suelo: 10,
+      anadidos: 100,
+      rotos: 4,
+      sucios: 3,
+      chicos: 2,
+      grandes: 1,
+    };
     const vista = vistaNave(horas, '18:00');
 
+    expect(vista.filas[0]?.conteo.totales).toBe(110);
+    expect(vista.filas[0]?.conteo.buenos).toBe(100);
+    expect(vista.dia.suelo).toBe(10);
+    expect(vista.dia.totales).toBe(110);
+    expect(vista.dia.buenos).toBe(100);
     expect(vista.filas[0]?.diferencia).toBe(0);
-    expect(vista.dia.suelo).toBe(50);
-    expect(vista.dia.diferencia).toBe(0);
-    expect(textoDescuadre(0)).toBe('Cuadra');
+    expect(formatoPorcentaje(100, 110)).toBe('90,9 %');
   });
 
-  it('avisa cuando la clasificación no llega al total', () => {
+  it('avisa cuando los desperfectos superan el total', () => {
     const horas = horasConteoVacias();
-    horas['06:00'] = { ...conteoVacio(), totales: 10, buenos: 4 };
+    horas['06:00'] = { ...conteoVacio(), suelo: 10, anadidos: 0, rotos: 20 };
     const vista = vistaNave(horas, '18:00');
 
-    expect(vista.filas[0]?.diferencia).toBe(-6);
-    expect(textoDescuadre(-6)).toBe('Faltan 6');
-    expect(formatoPorcentaje(4, 10)).toBe('40,0 %');
+    expect(vista.filas[0]?.conteo.totales).toBe(10);
+    expect(vista.filas[0]?.conteo.buenos).toBe(-10);
+    expect(vista.filas[0]?.diferencia).toBe(10);
+    expect(textoDescuadre(10)).toBe('Superan el total por 10');
   });
 
   it('corta el acumulado en la hora de cierre y deja las 19:00 para el día', () => {
     const horas = horasConteoVacias();
-    horas['06:00'] = { ...conteoVacio(), totales: 100, buenos: 80, rotos: 15, sucios: 5 };
-    horas['18:00'] = { ...conteoVacio(), totales: 50, buenos: 40, rotos: 10 };
-    horas['19:00'] = { ...conteoVacio(), totales: 10, buenos: 5, rotos: 5 };
+    horas['06:00'] = { ...conteoVacio(), anadidos: 100, rotos: 15, sucios: 5 };
+    horas['18:00'] = { ...conteoVacio(), anadidos: 50, rotos: 10 };
+    horas['19:00'] = { ...conteoVacio(), anadidos: 10, rotos: 5 };
 
     const vista = vistaNave(horas, '18:00');
 
@@ -87,13 +99,8 @@ describe('naves', () => {
 describe('resumen', () => {
   it('resta los huevos buenos del total de cámara', () => {
     const dia = diaDeCamara({ '06:00': { nave1: 500, nave2: 20 } });
-    dia.naves.nave1.horas['06:00'] = {
-      ...conteoVacio(),
-      totales: 400,
-      buenos: 300,
-      rotos: 100,
-    };
-    dia.naves.nave2.horas['06:00'] = { ...conteoVacio(), totales: 50, buenos: 50 };
+    dia.naves.nave1.horas['06:00'] = { ...conteoVacio(), anadidos: 400, rotos: 100 };
+    dia.naves.nave2.horas['06:00'] = { ...conteoVacio(), anadidos: 50 };
     dia.ajuste = 10;
 
     const resumen = resumenDia(dia);

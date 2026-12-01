@@ -8,6 +8,7 @@ import { guardarConfigLocal, guardarDiaLocal, leerConfigLocal, leerDiaLocal } fr
 import { mensajeError } from './mensaje-error';
 import {
   actualizadoDe,
+  calcularConteo,
   diaVacio,
   esHora,
   hoyISO,
@@ -126,7 +127,14 @@ export class ProduccionService {
   actualizarConteo(naveId: NaveId, hora: Hora, campo: CampoConteo, valor: number | null): void {
     this.editarDia((dia) => {
       const actual = dia.naves[naveId].horas[hora];
-      if (actual[campo] === valor) return dia;
+      const siguiente = calcularConteo({ ...actual, [campo]: valor });
+      if (
+        actual[campo] === valor &&
+        actual.totales === siguiente.totales &&
+        actual.buenos === siguiente.buenos
+      ) {
+        return dia;
+      }
       return {
         ...dia,
         naves: {
@@ -134,7 +142,7 @@ export class ProduccionService {
           [naveId]: {
             horas: {
               ...dia.naves[naveId].horas,
-              [hora]: { ...actual, [campo]: valor },
+              [hora]: siguiente,
             },
           },
         },
