@@ -95,6 +95,10 @@ export interface DiaProduccion {
   ajuste: number | null;
   actualizadoEn: string;
   nombre: string;
+  /** Opcional. Sale en la cabecera de la planilla de cada nave. */
+  lote: string;
+  /** Opcional. Sale en la cabecera de la planilla de cada nave. */
+  periodo: string;
   naves: Record<NaveId, { horas: Record<Hora, ConteoHora> }>;
   camara: { horas: Record<Hora, CamaraHora> };
 }
@@ -124,6 +128,28 @@ export function hoyISO(fecha = new Date()): string {
   const mes = String(fecha.getMonth() + 1).padStart(2, '0');
   const dia = String(fecha.getDate()).padStart(2, '0');
   return `${anio}-${mes}-${dia}`;
+}
+
+/** La hora ya pasó: un día anterior, o una hora anterior a la actual en el día de hoy. */
+export function horaBloqueada(fecha: string, hora: Hora, ahora = new Date()): boolean {
+  const hoy = hoyISO(ahora);
+  if (fecha < hoy) return true;
+  if (fecha > hoy) return false;
+  const enCurso = `${String(ahora.getHours()).padStart(2, '0')}:00`;
+  return hora < enCurso;
+}
+
+/** Añade quién desbloqueó sin borrar al responsable que ya estaba. */
+export function anotarResponsable(actual: string, nombre: string): string {
+  const limpio = nombre.trim().slice(0, 40);
+  if (!limpio) return actual.trim();
+  const partes = actual
+    .split('/')
+    .map((parte) => parte.trim())
+    .filter(Boolean);
+  if (partes.at(-1) === limpio) return partes.join(' / ');
+  const siguiente = partes.length ? `${partes.join(' / ')} / ${limpio}` : limpio;
+  return siguiente.slice(0, 80);
 }
 
 export function fechaLarga(iso: string): string {
@@ -191,6 +217,8 @@ export function diaVacio(fecha: string): DiaProduccion {
     ajuste: null,
     actualizadoEn: '',
     nombre: '',
+    lote: '',
+    periodo: '',
     naves: mapaNaves(() => ({ horas: horasConteoVacias() })),
     camara: {
       horas: mapaHoras(() => ({
@@ -256,6 +284,8 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
   dia.ajuste = enteroONull(data['ajuste'], true);
   dia.actualizadoEn = textoCorto(data['actualizadoEn'], 40);
   dia.nombre = textoCorto(data['nombre'], 40).trim();
+  dia.lote = textoCorto(data['lote'], 40).trim();
+  dia.periodo = textoCorto(data['periodo'], 40).trim();
 
   const navesRaw = data['naves'];
   if (navesRaw && typeof navesRaw === 'object') {
@@ -281,7 +311,7 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
         const fila = horas[hora];
         if (!fila || typeof fila !== 'object') continue;
         const filaData = fila as Record<string, unknown>;
-        dia.camara.horas[hora].responsableCamara = textoCorto(filaData['responsableCamara'], 40);
+        dia.camara.horas[hora].responsableCamara = textoCorto(filaData['responsableCamara'], 80);
         dia.camara.horas[hora].recuentoReal = enteroONull(filaData['recuentoReal']);
         const celdasRaw = filaData['naves'];
         if (!celdasRaw || typeof celdasRaw !== 'object') continue;
@@ -292,7 +322,7 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
           const celdaData = celda as Record<string, unknown>;
           dia.camara.horas[hora].naves[id] = {
             cantidad: enteroONull(celdaData['cantidad']),
-            responsable: textoCorto(celdaData['responsable'], 40),
+            responsable: textoCorto(celdaData['responsable'], 80),
             ajuste: enteroONull(celdaData['ajuste'], true),
           };
         }

@@ -1,7 +1,7 @@
 import { firebaseConfigValida } from './firebase-config';
 import { mensajeError } from './mensaje-error';
 import { environment } from '../../environments/environment';
-import { hoyISO, normalizarDia, normalizarNaves, parseAjuste, parseConteo } from './modelo';
+import { anotarResponsable, horaBloqueada, hoyISO, normalizarDia, normalizarNaves, parseAjuste, parseConteo } from './modelo';
 
 describe('entradas', () => {
   it('acepta enteros y rechaza texto a medias', () => {
@@ -18,6 +18,18 @@ describe('entradas', () => {
 
   it('formatea la fecha local', () => {
     expect(hoyISO(new Date(2026, 10, 29))).toBe('2026-11-29');
+  });
+
+  it('bloquea las horas ya pasadas y deja editable la hora en curso', () => {
+    const ahora = new Date(2026, 11, 1, 8, 15);
+    expect(horaBloqueada('2026-11-30', '19:00', ahora)).toBe(true);
+    expect(horaBloqueada('2026-12-01', '07:00', ahora)).toBe(true);
+    expect(horaBloqueada('2026-12-01', '08:00', ahora)).toBe(false);
+    expect(horaBloqueada('2026-12-01', '14:00', ahora)).toBe(false);
+    expect(horaBloqueada('2026-12-02', '06:00', ahora)).toBe(false);
+    expect(anotarResponsable('Joel', 'María')).toBe('Joel / María');
+    expect(anotarResponsable('Joel / María', 'María')).toBe('Joel / María');
+    expect(anotarResponsable('', 'María')).toBe('María');
   });
 });
 

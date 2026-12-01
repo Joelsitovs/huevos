@@ -17,6 +17,7 @@ import { mensajeError } from './mensaje-error';
 import {
   NAVE_IDS,
   actualizadoDe,
+  anotarResponsable,
   calcularConteo,
   diaVacio,
   esHora,
@@ -210,6 +211,18 @@ export class ProduccionService {
     };
   }
 
+  setLote(valor: string): void {
+    const texto = valor.trim().slice(0, 40);
+    if (texto === this.dia().lote) return;
+    this.editarDia((dia) => ({ ...dia, lote: texto }));
+  }
+
+  setPeriodo(valor: string): void {
+    const texto = valor.trim().slice(0, 40);
+    if (texto === this.dia().periodo) return;
+    this.editarDia((dia) => ({ ...dia, periodo: texto }));
+  }
+
   setAjuste(valor: number | null): void {
     if (valor === this.dia().ajuste) return;
     this.editarDia((dia) => ({ ...dia, ajuste: valor }));
@@ -302,6 +315,40 @@ export class ProduccionService {
           horas: {
             ...dia.camara.horas,
             [hora]: { ...dia.camara.horas[hora], responsableCamara: texto },
+          },
+        },
+      };
+    });
+  }
+
+  /** Anota quién desbloqueó esa nave y hora, conservando al responsable anterior. */
+  anotarDesbloqueoNave(naveId: NaveId, hora: Hora, nombre: string): void {
+    this.editarDia((dia) => {
+      const actual = dia.camara.horas[hora].naves[naveId];
+      const responsable = anotarResponsable(actual.responsable, nombre);
+      if (responsable === actual.responsable) return dia;
+      return this.conCelda(dia, hora, naveId, { ...actual, responsable });
+    });
+  }
+
+  /** Anota quién desbloqueó la hora en cámara y en cada nave, sin borrar nombres previos. */
+  anotarDesbloqueoCamara(hora: Hora, nombre: string): void {
+    this.editarDia((dia) => {
+      const fila = dia.camara.horas[hora];
+      const responsableCamara = anotarResponsable(fila.responsableCamara, nombre);
+      const naves = { ...fila.naves };
+      for (const id of NAVE_IDS) {
+        naves[id] = { ...naves[id], responsable: anotarResponsable(naves[id].responsable, nombre) };
+      }
+      if (responsableCamara === fila.responsableCamara && NAVE_IDS.every((id) => naves[id].responsable === fila.naves[id].responsable)) {
+        return dia;
+      }
+      return {
+        ...dia,
+        camara: {
+          horas: {
+            ...dia.camara.horas,
+            [hora]: { ...fila, responsableCamara, naves },
           },
         },
       };

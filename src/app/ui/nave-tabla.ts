@@ -35,6 +35,7 @@ export class NaveTabla {
   readonly hora = input<Hora>('06:00');
   readonly horas = input.required<Record<Hora, ConteoHora>>();
   readonly responsable = input('');
+  readonly bloqueada = input(false);
   readonly cambio = output<CambioConteo>();
   readonly fijarResponsable = output<string>();
 

@@ -1,20 +1,42 @@
-import { construirCsv } from './csv';
-import { diaVacio, navesPorDefecto } from './modelo';
+import { construirCsvNave, fechaPlanilla, horaPlanilla, nombreCsvNave } from './csv';
+import { conteoVacio, diaVacio, navesPorDefecto } from './modelo';
 
-describe('csv', () => {
-  it('exporta el día con punto y coma y el total de la cámara', () => {
-    const dia = diaVacio('2026-11-29');
-    dia.naves.nave1.horas['06:00'] = { ...dia.naves.nave1.horas['06:00'], anadidos: 124 };
-    dia.naves.nave2.horas['06:00'] = { ...dia.naves.nave2.horas['06:00'], anadidos: 120 };
-    dia.naves.nave3.horas['06:00'] = { ...dia.naves.nave3.horas['06:00'], anadidos: 140 };
-    dia.naves.nave5.horas['06:00'] = { ...dia.naves.nave5.horas['06:00'], anadidos: 116 };
+describe('csv de la planilla', () => {
+  it('sigue la hoja de cada nave, con punto y coma y BOM', () => {
+    const dia = diaVacio('2026-12-02');
+    dia.lote = '22';
+    dia.periodo = '';
+    dia.naves.nave1.horas['06:00'] = {
+      ...conteoVacio(),
+      suelo: 10,
+      anadidos: 100,
+      rotos: 5,
+    };
+    dia.naves.nave1.horas['19:00'] = { ...conteoVacio(), anadidos: 10 };
+    dia.camara.horas['06:00'].naves.nave1.responsable = 'Ana';
+    dia.camara.horas['07:00'].naves.nave1.responsable = 'Joel / María';
+    dia.naves.nave2.horas['06:00'] = { ...conteoVacio(), anadidos: 50 };
 
-    const csv = construirCsv(dia, navesPorDefecto());
+    const nave1 = navesPorDefecto()[0];
+    const csv = construirCsvNave(dia, nave1);
+    const filas = csv.replace(/^\uFEFF/, '').trim().split('\r\n');
 
     expect(csv.charCodeAt(0)).toBe(0xfeff);
-    expect(csv).toContain('Fecha;2026-11-29');
-    expect(csv).toContain('06:00;Nave 1;124;124;;;500');
-    expect(csv).toContain('06:00;Nave 5;116;116;;;500');
-    expect(csv).toContain('Huevos buenos');
+    expect(filas[0]).toBe('Puesta Procavi-Cañete');
+    expect(filas[1]).toBe('Fecha:;2-12-26');
+    expect(filas[2]).toBe('Nave:;Nave 1');
+    expect(filas[3]).toBe('Lote;22');
+    expect(filas[4]).toBe('Periodo:;');
+    expect(filas[6]).toBe(
+      'Horas;Huevos suelo;Huevos Totales;Huevos Buenos;Huevos Rotos;Huevos Sucios;Huevos Chicos;Huevos Grandes;H. deformados;Responsables',
+    );
+    expect(filas[7]).toBe('6:00;10;110;105;5;;;;;Ana');
+    expect(filas[8]).toBe('7:00;;;;;;;;;Joel / María');
+    expect(filas[20]).toBe('19:00;;10;10;;;;;;');
+    expect(filas[21]).toBe('TOTALES;10;120;115;5;0;0;0;0;');
+    expect(csv).not.toContain('50');
+    expect(horaPlanilla('06:00')).toBe('6:00');
+    expect(fechaPlanilla('2026-12-02')).toBe('2-12-26');
+    expect(nombreCsvNave('2026-12-02', 'Nave 1')).toBe('puesta-procavi-canete-2026-12-02-nave-1.csv');
   });
 });
