@@ -35,6 +35,7 @@ import {
   LucideWrench,
 } from '@lucide/angular';
 import { CalculadoraFlotante } from './ui/calculadora';
+import { TemporizadorGadget } from './ui/temporizador';
 import { CamaraTabla } from './ui/camara-tabla';
 import { ComoSeCalcula } from './ui/como-se-calcula';
 import { NaveTabla } from './ui/nave-tabla';
@@ -50,6 +51,7 @@ type Vista = NaveId | 'camara' | 'resumen';
     ResumenDiaVista,
     ComoSeCalcula,
     CalculadoraFlotante,
+    TemporizadorGadget,
     LucideChevronLeft,
     LucideChevronRight,
     LucideLock,

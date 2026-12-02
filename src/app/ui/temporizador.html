@@ -1,0 +1,53 @@
+@switch (tempo.vista().fase) {
+  @case ('reposo') {
+    <button type="button" class="timer-chip no-imprimir" (click)="poner()" aria-label="Activar temporizador de 5 minutos">
+      <svg lucideTimer [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+      5 min
+    </button>
+  }
+  @case ('cuenta') {
+    <section class="timer-barra no-imprimir" aria-live="polite" aria-label="Temporizador de 5 minutos">
+      <div
+        class="timer-progreso"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="tempo.vista().progreso * 100"
+        aria-label="Tiempo transcurrido"
+      >
+        <span [style.width.%]="tempo.vista().progreso * 100"></span>
+      </div>
+      <div class="timer-cuerpo">
+        <svg lucideTimer [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+        <p>
+          <strong>{{ tempo.vista().etiqueta }}</strong>
+          @if (tempo.vista().startedBy) {
+            <small>Lo puso {{ tempo.vista().startedBy }}</small>
+          }
+        </p>
+        <div class="timer-acciones">
+          <button type="button" class="btn-silencio con-icono" (click)="reiniciar()" aria-label="Reiniciar temporizador">
+            <svg lucideRotateCcw [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+            Reiniciar
+          </button>
+          <button type="button" class="btn-silencio con-icono" (click)="quitar()" aria-label="Cancelar temporizador">
+            <svg lucideX [size]="16" [strokeWidth]="2" aria-hidden="true"></svg>
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+  @case ('aviso') {
+    <section class="timer-barra timer-aviso no-imprimir" role="alert" aria-live="assertive">
+      <div class="timer-cuerpo">
+        <svg lucideBellRing [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+        <p>
+          <strong>¡5 min cumplidos!</strong>
+          <small>Hay que sacarlo · {{ tempo.vista().etiqueta }}</small>
+        </p>
+        <button type="button" class="timer-sacado con-icono" (click)="quitar()">Ya sacado</button>
+      </div>
+    </section>
+  }
+}
