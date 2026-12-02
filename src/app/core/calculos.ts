@@ -297,15 +297,12 @@ export function stockInicial(hoy: DiaProduccion, ayer: DiaProduccion | null): nu
 }
 
 /**
- * Huevos que deberían seguir en la cámara al cerrar el día:
- * el último recuento físico, o el stock de ayer más lo producido y el ajuste del cierre.
+ * Huevos que quedan en la cámara al cerrar el día:
+ * el stock con el que abrió, más los huevos buenos del día y el ajuste.
+ * Un recuento físico a una hora no sustituye lo que entra después.
  */
 export function stockQueQueda(dia: DiaProduccion): number {
   const filas = filasCamara(dia);
-  for (let indice = filas.length - 1; indice >= 0; indice -= 1) {
-    const contado = filas[indice]?.recuentoReal;
-    if (contado != null) return contado;
-  }
   const producido = filas[filas.length - 1]?.totales ?? 0;
   return (dia.stockAyer ?? 0) + producido + (dia.ajuste ?? 0);
 }
