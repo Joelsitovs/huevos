@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { cruceCamara, filasCamara, totalCamara, type CruceNave, type FilaCamara } from '../core/calculos';
-import { ecuacionAjuste, formatoConSigno, formatoNumero, textoRecuento } from '../core/formato';
+import { formatoConSigno, formatoNumero, textoCierreCamara, textoRecuento } from '../core/formato';
 import {
   parseAjuste,
   parseConteo,
@@ -41,7 +41,7 @@ export class CamaraTabla {
   protected readonly formatoNumero = formatoNumero;
   protected readonly formatoConSigno = formatoConSigno;
   protected readonly textoRecuento = textoRecuento;
-  protected readonly ecuacionAjuste = ecuacionAjuste;
+  protected readonly textoCierre = textoCierreCamara;
   protected readonly bajar = bajarEnTabla;
   protected readonly filas = computed(() => filasCamara(this.dia()));
   protected readonly fila = computed(

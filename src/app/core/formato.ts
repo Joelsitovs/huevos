@@ -40,6 +40,14 @@ export function textoDiferenciaCamara(diferencia: number): string {
   return `La cámara registra ${formatoNumero(Math.abs(diferencia))} huevos menos que los huevos buenos.`;
 }
 
+/** Desglose del cierre: ayer + hoy + ajuste, si lo hay. */
+export function textoCierreCamara(ayer: number, hoy: number, ajuste: number): string {
+  let texto = `Ayer ${formatoNumero(ayer)} + hoy ${formatoNumero(hoy)}`;
+  if (ajuste > 0) texto += ` + ${formatoNumero(ajuste)}`;
+  if (ajuste < 0) texto += ` − ${formatoNumero(Math.abs(ajuste))}`;
+  return texto;
+}
+
 export function ecuacionAjuste(bruto: number, ajuste: number): string {
   const signo = ajuste < 0 ? '−' : '+';
   return `${formatoNumero(bruto)} ${signo} ${formatoNumero(Math.abs(ajuste))} = ${formatoNumero(bruto + ajuste)}`;

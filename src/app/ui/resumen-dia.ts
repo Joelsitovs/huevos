@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { estadoCuadre, type ResumenDia as Resumen } from '../core/calculos';
 import {
-  ecuacionAjuste,
   formatoConSigno,
   formatoNumero,
   formatoPorcentaje,
+  textoCierreCamara,
   textoDescuadre,
   textoDiferenciaCamara,
   textoRecuento,
@@ -30,6 +30,6 @@ export class ResumenDiaVista {
   protected readonly textoDescuadre = textoDescuadre;
   protected readonly textoDiferenciaCamara = textoDiferenciaCamara;
   protected readonly textoRecuento = textoRecuento;
-  protected readonly ecuacionAjuste = ecuacionAjuste;
+  protected readonly textoCierre = textoCierreCamara;
   protected readonly estadoCuadre = estadoCuadre;
 }
