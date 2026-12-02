@@ -220,7 +220,7 @@ export class App {
 function horaSugerida(): Hora {
   const marca = `${String(new Date().getHours()).padStart(2, '0')}:00`;
   if (esHora(marca)) return marca;
-  return new Date().getHours() < 6 ? '06:00' : '19:00';
+  return new Date().getHours() < 5 ? '05:00' : '19:00';
 }
 
 function horasMarcadas(vista: Vista, dia: ReturnType<ProduccionService['dia']>): ReadonlySet<Hora> {

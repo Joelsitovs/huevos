@@ -5,6 +5,7 @@ import {
   anotarResponsable,
   fechaAnterior,
   historialDesdeTexto,
+  HORAS,
   horaBloqueada,
   hoyISO,
   normalizarDia,
@@ -47,7 +48,9 @@ describe('entradas', () => {
   it('bloquea las horas ya pasadas y deja editable la hora en curso', () => {
     const ahora = new Date(2026, 11, 1, 8, 15);
     expect(horaBloqueada('2026-11-30', '19:00', ahora)).toBe(true);
+    expect(horaBloqueada('2026-12-01', '05:00', ahora)).toBe(true);
     expect(horaBloqueada('2026-12-01', '07:00', ahora)).toBe(true);
+    expect(horaBloqueada('2026-12-01', '05:00', new Date(2026, 11, 1, 5, 10))).toBe(false);
     expect(horaBloqueada('2026-12-01', '08:00', ahora)).toBe(false);
     expect(horaBloqueada('2026-12-01', '14:00', ahora)).toBe(false);
     expect(horaBloqueada('2026-12-02', '06:00', ahora)).toBe(false);
@@ -128,6 +131,21 @@ describe('normalizar', () => {
       { nombre: 'Joel', accion: 'registro', en: '2026-12-01T07:12:00.000Z' },
     ]);
     expect(dia.camara.horas['07:00'].naves.nave1.historial).toEqual([]);
+  });
+
+  it('deja las 05:00 vacías si el día guardado no tiene esa hora', () => {
+    expect(HORAS[0]).toBe('05:00');
+    expect(HORAS.at(-1)).toBe('19:00');
+    const dia = normalizarDia('2026-12-01', {
+      naves: { nave1: { horas: { '06:00': { anadidos: 10 } } } },
+    });
+
+    expect(dia.naves.nave1.horas['05:00'].anadidos).toBeNull();
+    expect(dia.naves.nave1.horas['05:00'].totales).toBeNull();
+    expect(dia.naves.nave1.horas['06:00'].anadidos).toBe(10);
+    expect(dia.camara.horas['05:00'].recuentoReal).toBeNull();
+    expect(dia.camara.horas['05:00'].naves.nave1.cantidad).toBeNull();
+    expect(dia.camara.horas['05:00'].naves.nave1.responsable).toBe('');
   });
 
   it('conserva los nombres editados y repone los que faltan', () => {

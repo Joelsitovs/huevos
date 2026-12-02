@@ -32,6 +32,8 @@ describe('App', () => {
     expect(activa?.getAttribute('aria-selected')).toBe('true');
     expect(compiled.textContent).not.toContain('Anterior');
     expect(compiled.querySelector('[aria-label="Hora anterior"]')).not.toBeNull();
+    expect(compiled.querySelector('.horas-grid button')?.textContent?.trim()).toBe('05');
+    expect(compiled.querySelectorAll('.horas-grid button')).toHaveLength(15);
 
     const otra = [...compiled.querySelectorAll('.horas-grid button')].find(
       (boton) => boton !== activa,

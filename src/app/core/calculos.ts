@@ -67,13 +67,13 @@ export interface FilaCamara {
 
 export interface CruceNave {
   id: NaveId;
-  /** Huevos buenos sumados desde las 06:00 hasta esta hora. */
+  /** Huevos buenos sumados desde las 05:00 hasta esta hora. */
   buenos: number | null;
-  /** Subtotal de cámara de esa nave desde las 06:00 hasta esta hora. */
+  /** Subtotal de cámara de esa nave desde las 05:00 hasta esta hora. */
   cantidad: number | null;
   /** Subtotal de cámara − huevos buenos acumulados. Las dos cifras son acumuladas. */
   diferencia: number | null;
-  /** Huevos añadidos sumados desde las 06:00 hasta esta hora. */
+  /** Huevos añadidos sumados desde las 05:00 hasta esta hora. */
   anadidos: number | null;
   /** Huevos buenos solo de esta hora. */
   buenosHora: number | null;

@@ -25,7 +25,7 @@ function linea(valores: Array<string | number | null | undefined>): string {
   return valores.map((valor) => celda(valor)).join(';');
 }
 
-/** La planilla de papel escribe 6:00, no 06:00. */
+/** La planilla escribe 5:00, no 05:00. */
 export function horaPlanilla(hora: Hora): string {
   const [horas, minutos] = hora.split(':');
   return `${Number(horas)}:${minutos}`;
