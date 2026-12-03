@@ -99,8 +99,12 @@ export interface CruceHora {
 }
 
 export interface TotalCamara {
+  /** Huevos que ya estaban en la cámara al abrir el día. */
+  ayer: number;
+  /** Huevos buenos de hoy, sumados en las cuatro naves. */
   bruto: number;
   ajuste: number;
+  /** Cierre del día: ayer + hoy + ajuste. Es el stock de mañana. */
   total: number;
   tieneAjuste: boolean;
 }
@@ -297,26 +301,26 @@ export function stockInicial(hoy: DiaProduccion, ayer: DiaProduccion | null): nu
 }
 
 /**
- * Huevos que quedan en la cámara al cerrar el día:
- * el stock con el que abrió, más los huevos buenos del día y el ajuste.
+ * Cierre visible del día y stock que pasa a mañana:
+ * huevos de ayer + huevos buenos de hoy + ajuste.
  * Un recuento físico a una hora no sustituye lo que entra después.
  */
-export function stockQueQueda(dia: DiaProduccion): number {
-  const filas = filasCamara(dia);
-  const producido = filas[filas.length - 1]?.totales ?? 0;
-  return (dia.stockAyer ?? 0) + producido + (dia.ajuste ?? 0);
-}
-
 export function totalCamara(dia: DiaProduccion): TotalCamara {
   const filas = filasCamara(dia);
   const bruto = filas[filas.length - 1]?.totales ?? 0;
   const ajuste = dia.ajuste ?? 0;
+  const ayer = dia.stockAyer ?? 0;
   return {
+    ayer,
     bruto,
     ajuste,
-    total: bruto + ajuste,
+    total: ayer + bruto + ajuste,
     tieneAjuste: dia.ajuste != null && dia.ajuste !== 0,
   };
+}
+
+export function stockQueQueda(dia: DiaProduccion): number {
+  return totalCamara(dia).total;
 }
 
 export function resumenDia(dia: DiaProduccion): ResumenDia {
@@ -335,7 +339,7 @@ export function resumenDia(dia: DiaProduccion): ResumenDia {
     hastaCierre,
     dia: diaCompleto,
     camara,
-    diferenciaCamaraBuenos: camara.total - diaCompleto.buenos,
+    diferenciaCamaraBuenos: camara.bruto + camara.ajuste - diaCompleto.buenos,
     recuento: resumenRecuento(dia),
   };
 }

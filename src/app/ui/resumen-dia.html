@@ -14,11 +14,9 @@
   <article>
     <p>Total cámara</p>
     <p class="cifra">{{ formatoNumero(resumen().camara.total) }}</p>
-    @if (resumen().camara.tieneAjuste) {
-      <p class="nota">{{ ecuacionAjuste(resumen().camara.bruto, resumen().camara.ajuste) }}</p>
-    } @else {
-      <p class="nota">TOTALES de las 19:00, sin ajuste.</p>
-    }
+    <p class="nota">
+      {{ textoCierre(resumen().camara.ayer, resumen().camara.bruto, resumen().camara.ajuste) }}
+    </p>
   </article>
   <article>
     <p>Huevos buenos</p>

@@ -1,5 +1,5 @@
 import { cruceCamara, filasCamara, resumenDia, stockInicial, stockQueQueda, sumarHoras, totalCamara, vistaNave } from './calculos';
-import { ecuacionAjuste, formatoPorcentaje, textoDescuadre } from './formato';
+import { ecuacionAjuste, formatoPorcentaje, textoCierreCamara, textoDescuadre } from './formato';
 import { conteoVacio, diaVacio, horasConteoVacias, type Hora, type NaveId } from './modelo';
 
 function diaDeCamara(
@@ -56,6 +56,24 @@ describe('cámara', () => {
     expect(total.bruto).toBe(6475);
     expect(total.total).toBe(6535);
     expect(ecuacionAjuste(total.bruto, total.ajuste)).toBe('6475 + 60 = 6535');
+  });
+
+  it('el cierre de cámara suma los huevos de ayer a lo de hoy', () => {
+    const dia = diaDeCamara({ '06:00': { nave1: 5575 } });
+    dia.stockAyer = 12898;
+    const total = totalCamara(dia);
+
+    expect(total.ayer).toBe(12898);
+    expect(total.bruto).toBe(5575);
+    expect(total.total).toBe(18473);
+    expect(stockQueQueda(dia)).toBe(total.total);
+    expect(textoCierreCamara(12898, 5575, 0)).toBe('Ayer 12.898 + hoy 5575');
+
+    dia.ajuste = 10;
+    const conAjuste = totalCamara(dia);
+    expect(conAjuste.total).toBe(18483);
+    expect(stockQueQueda(dia)).toBe(conAjuste.total);
+    expect(textoCierreCamara(12898, 5575, 10)).toBe('Ayer 12.898 + hoy 5575 + 10');
   });
 
   it('compara el recuento físico con lo esperado y señala la nave que coincide', () => {

@@ -331,13 +331,6 @@
     <article class="kpi">
       <span>Total</span>
       <strong>{{ formatoNumero(total().total) }}</strong>
-      <small>
-        @if (total().tieneAjuste) {
-          {{ ecuacionAjuste(total().bruto, total().ajuste) }}
-        } @else {
-          hasta las 19:00
-        }
-      </small>
     </article>
     <article class="kpi kpi-contado">
       <label>
@@ -356,6 +349,7 @@
       <small>suma o resta</small>
     </article>
   </div>
+  <p class="nota cierre-desglose">{{ textoCierre(total().ayer, total().bruto, total().ajuste) }}</p>
   <p id="ayuda-ajuste" class="sr-only">
     Opcional. Un número positivo suma y uno negativo resta al total de las 19:00.
   </p>
