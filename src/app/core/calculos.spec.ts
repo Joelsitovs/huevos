@@ -1,4 +1,4 @@
-import { cruceCamara, filasCamara, resumenDia, stockInicial, stockQueQueda, totalCamara, vistaNave } from './calculos';
+import { cruceCamara, filasCamara, resumenDia, stockInicial, stockQueQueda, sumarHoras, totalCamara, vistaNave } from './calculos';
 import { ecuacionAjuste, formatoPorcentaje, textoDescuadre } from './formato';
 import { conteoVacio, diaVacio, horasConteoVacias, type Hora, type NaveId } from './modelo';
 
@@ -26,12 +26,27 @@ describe('cámara', () => {
     });
     const filas = filasCamara(dia);
 
-    expect(filas[0]?.totales).toBe(500);
-    expect(filas[0]?.naves.nave1.subtotal).toBe(124);
-    expect(filas[1]?.naves.nave1.subtotal).toBe(124);
+    expect(filas[0]?.hora).toBe('05:00');
+    expect(filas[0]?.totales).toBe(0);
     expect(filas[1]?.totales).toBe(500);
-    expect(filas[2]?.naves.nave1.subtotal).toBe(304);
-    expect(filas[2]?.totales).toBe(680);
+    expect(filas[1]?.naves.nave1.subtotal).toBe(124);
+    expect(filas[2]?.naves.nave1.subtotal).toBe(124);
+    expect(filas[2]?.totales).toBe(500);
+    expect(filas[3]?.naves.nave1.subtotal).toBe(304);
+    expect(filas[3]?.totales).toBe(680);
+  });
+
+  it('incluye las 05:00 en el subtotal de la hora siguiente', () => {
+    const dia = diaDeCamara({
+      '05:00': { nave1: 10 },
+      '06:00': { nave1: 20 },
+    });
+    const filas = filasCamara(dia);
+
+    expect(filas[0]?.naves.nave1.subtotal).toBe(10);
+    expect(filas[0]?.totales).toBe(10);
+    expect(filas[1]?.naves.nave1.subtotal).toBe(30);
+    expect(filas[1]?.totales).toBe(30);
   });
 
   it('suma el ajuste manuscrito al total del día', () => {
@@ -52,7 +67,7 @@ describe('cámara', () => {
     dia.camara.horas['06:00'].naves.nave1.ajuste = -5;
 
     const cruce = cruceCamara(dia, '06:00');
-    const fila = filasCamara(dia)[0];
+    const fila = filasCamara(dia).find((item) => item.hora === '06:00');
 
     expect(fila?.naves.nave1.buenos).toBe(100);
     expect(fila?.naves.nave1.cantidad).toBe(100);
@@ -143,7 +158,7 @@ describe('cámara', () => {
     dia.camara.horas['06:00'].recuentoReal = 11000;
 
     const cruce = cruceCamara(dia, '06:00');
-    const fila = filasCamara(dia)[0];
+    const fila = filasCamara(dia).find((item) => item.hora === '06:00');
 
     expect(fila?.netoHoy).toBe(5000);
     expect(cruce.esperado).toBe(5000);
@@ -196,12 +211,13 @@ describe('naves', () => {
     };
     const vista = vistaNave(horas, '18:00');
 
-    expect(vista.filas[0]?.conteo.totales).toBe(110);
-    expect(vista.filas[0]?.conteo.buenos).toBe(100);
+    const aLasSeis = vista.filas.find((fila) => fila.hora === '06:00');
+    expect(aLasSeis?.conteo.totales).toBe(110);
+    expect(aLasSeis?.conteo.buenos).toBe(100);
     expect(vista.dia.suelo).toBe(10);
     expect(vista.dia.totales).toBe(110);
     expect(vista.dia.buenos).toBe(100);
-    expect(vista.filas[0]?.diferencia).toBe(0);
+    expect(aLasSeis?.diferencia).toBe(0);
     expect(formatoPorcentaje(100, 110)).toBe('90,9 %');
   });
 
@@ -210,9 +226,10 @@ describe('naves', () => {
     horas['06:00'] = { ...conteoVacio(), suelo: 10, anadidos: 0, rotos: 20 };
     const vista = vistaNave(horas, '18:00');
 
-    expect(vista.filas[0]?.conteo.totales).toBe(10);
-    expect(vista.filas[0]?.conteo.buenos).toBe(-10);
-    expect(vista.filas[0]?.diferencia).toBe(10);
+    const aLasSeis = vista.filas.find((fila) => fila.hora === '06:00');
+    expect(aLasSeis?.conteo.totales).toBe(10);
+    expect(aLasSeis?.conteo.buenos).toBe(-10);
+    expect(aLasSeis?.diferencia).toBe(10);
     expect(textoDescuadre(10)).toBe('Superan el total por 10');
   });
 
@@ -231,6 +248,16 @@ describe('naves', () => {
     expect(formatoPorcentaje(vista.hastaCierre.buenos, vista.hastaCierre.totales)).toBe('80,0 %');
     expect(vista.hastaCierre.diferencia).toBe(0);
     expect(vista.dia.diferencia).toBe(0);
+  });
+
+  it('suma el día desde las 05:00', () => {
+    const horas = horasConteoVacias();
+    horas['05:00'] = { ...conteoVacio(), anadidos: 8 };
+    horas['06:00'] = { ...conteoVacio(), anadidos: 10 };
+
+    expect(sumarHoras(horas, '05:00').totales).toBe(8);
+    expect(sumarHoras(horas, '06:00').totales).toBe(18);
+    expect(vistaNave(horas, '18:00').dia.totales).toBe(18);
   });
 });
 

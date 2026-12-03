@@ -34,11 +34,13 @@ describe('csv de la planilla', () => {
     expect(filas[6]).toBe(
       'Horas;Huevos suelo;Huevos Totales;Huevos Buenos;Huevos Rotos;Huevos Sucios;Huevos Chicos;Huevos Grandes;H. deformados;Responsables',
     );
-    expect(filas[7]).toBe('6:00;10;110;105;5;;;;;Ana');
-    expect(filas[8]).toBe('7:00;;;;;;;;;Joel / María');
-    expect(filas[20]).toBe('19:00;;10;10;;;;;;');
-    expect(filas[21]).toBe('TOTALES;10;120;115;5;0;0;0;0;');
+    expect(filas[7]).toBe('5:00;;;;;;;;;');
+    expect(filas[8]).toBe('6:00;10;110;105;5;;;;;Ana');
+    expect(filas[9]).toBe('7:00;;;;;;;;;Joel / María');
+    expect(filas[21]).toBe('19:00;;10;10;;;;;;');
+    expect(filas[22]).toBe('TOTALES;10;120;115;5;0;0;0;0;');
     expect(csv).not.toContain('50');
+    expect(horaPlanilla('05:00')).toBe('5:00');
     expect(horaPlanilla('06:00')).toBe('6:00');
     expect(fechaPlanilla('2026-12-02')).toBe('2-12-26');
     expect(nombreCsvNave('2026-12-02', 'Nave 1')).toBe('puesta-procavi-canete-2026-12-02-nave-1.csv');

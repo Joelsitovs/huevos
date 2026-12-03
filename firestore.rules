@@ -31,7 +31,7 @@ service cloud.firestore {
         && data.fecha == id
         && esFecha(data.fecha)
         && data.horaCierre is string
-        && data.horaCierre.matches('^(06|07|08|09|10|11|12|13|14|15|16|17|18|19):00$')
+        && data.horaCierre.matches('^(05|06|07|08|09|10|11|12|13|14|15|16|17|18|19):00$')
         && (data.ajuste == null || (data.ajuste is int && data.ajuste >= -1000000 && data.ajuste <= 1000000))
         && esTexto(data.actualizadoEn, 40)
         && data.actualizadoEn.size() > 0
