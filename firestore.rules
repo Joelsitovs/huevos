@@ -11,6 +11,8 @@ rules_version = '2';
 //   fecha, horaCierre, ajuste (int o null), actualizadoEn, nombre, lote, periodo, stockAyer, stockAyerManual, naves, camara
 // configuracion/naves
 //   naves: 4 { id, nombre }, actualizadoEn
+// estado/temporizador
+//   active, startedAt, endsAt, durationMs (300000), startedBy
 //
 // El cliente hace onSnapshot y set del documento completo.
 // No hay consultas where/orderBy/limit.
@@ -73,6 +75,21 @@ service cloud.firestore {
     match /produccionDiaria/{fecha} {
       allow read: if esFecha(fecha);
       allow create, update: if produccionValida(request.resource.data, fecha);
+      allow delete: if false;
+    }
+
+    function temporizadorValido(data) {
+      return data.keys().hasOnly(['active', 'startedAt', 'endsAt', 'durationMs', 'startedBy'])
+        && data.active is bool
+        && esTexto(data.startedAt, 40)
+        && esTexto(data.endsAt, 40)
+        && data.durationMs == 300000
+        && esTexto(data.startedBy, 40);
+    }
+
+    match /estado/{docId} {
+      allow read: if docId == 'temporizador';
+      allow create, update: if docId == 'temporizador' && temporizadorValido(request.resource.data);
       allow delete: if false;
     }
 
