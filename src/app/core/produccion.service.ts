@@ -250,6 +250,15 @@ export class ProduccionService {
     guardarNombreLocal('');
   }
 
+  /** Marca que los huevos buenos de esa nave y hora ya se revisaron. */
+  confirmarAnomalia(naveId: NaveId, hora: Hora, buenos: number): void {
+    this.editarDia((dia) => {
+      const actual = dia.camara.horas[hora].naves[naveId];
+      if (actual.anomaliaOk === buenos) return dia;
+      return this.conCelda(dia, hora, naveId, { ...actual, anomaliaOk: buenos });
+    });
+  }
+
   actualizarConteo(naveId: NaveId, hora: Hora, campo: CampoConteo, valor: number | null): void {
     this.editarDia((dia) => {
       const actual = dia.naves[naveId].horas[hora];

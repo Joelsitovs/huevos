@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { anomaliasDelDia } from './core/anomalias';
 import { resumenDia } from './core/calculos';
 import { construirCsvNave, nombreCsvNave } from './core/csv';
 import {
@@ -32,6 +33,7 @@ import {
   LucideLock,
   LucideLockOpen,
   LucidePrinter,
+  LucideTriangleAlert,
   LucideWrench,
 } from '@lucide/angular';
 import { CalculadoraFlotante } from './ui/calculadora';
@@ -58,6 +60,7 @@ type Vista = NaveId | 'camara' | 'resumen';
     LucideLockOpen,
     LucideDownload,
     LucidePrinter,
+    LucideTriangleAlert,
     LucideWrench,
     LucideCamera,
   ],
@@ -72,6 +75,11 @@ export class App {
   protected readonly hora = signal<Hora>(horaSugerida());
   protected readonly fechaTexto = computed(() => fechaLarga(this.svc.fecha()));
   protected readonly horasConDatos = computed(() => horasMarcadas(this.vista(), this.svc.dia()));
+  protected readonly avisos = computed(() =>
+    anomaliasDelDia(this.svc.dia(), this.svc.naves()).filter((aviso) => !aviso.confirmada),
+  );
+  protected readonly horasAlerta = computed(() => new Set(this.avisos().map((aviso) => aviso.hora)));
+  protected readonly navesAlerta = computed(() => new Set(this.avisos().map((aviso) => aviso.id)));
   protected readonly resumen = computed(() => resumenDia(this.svc.dia()));
   protected readonly pidiendoClave = signal<string | null>(null);
   protected readonly nombreDesbloqueo = signal('');
@@ -112,6 +120,15 @@ export class App {
     const nombre = input.value;
     this.svc.renombrarNave(id, nombre);
     input.value = this.svc.naves().find((nave) => nave.id === id)?.nombre ?? '';
+  }
+
+  protected avisoDe(id: NaveId) {
+    return this.avisos().find((aviso) => aviso.id === id && aviso.hora === this.hora()) ?? null;
+  }
+
+  protected irAnomalia(id: NaveId, hora: Hora): void {
+    this.vista.set(id);
+    this.hora.set(hora);
   }
 
   protected naveAbierta(): NaveId | null {
