@@ -1,5 +1,5 @@
 import { vistaNave } from './calculos';
-import { HORAS, type DiaProduccion, type Hora, type NaveConfig } from './modelo';
+import { HORAS, textoResponsables, type DiaProduccion, type Hora, type NaveConfig } from './modelo';
 
 const COLUMNAS = [
   'Horas',
@@ -80,7 +80,10 @@ export function construirCsvNave(dia: DiaProduccion, nave: NaveConfig): string {
         conteo?.chicos,
         conteo?.grandes,
         conteo?.deformados,
-        dia.camara.horas[hora].naves[nave.id].responsable,
+        textoResponsables(
+          dia.camara.horas[hora].naves[nave.id].historial,
+          dia.camara.horas[hora].naves[nave.id].responsable,
+        ),
       ]),
     );
   }

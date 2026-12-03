@@ -8,6 +8,7 @@ import {
   parseConteo,
   type CampoConteo,
   type ConteoHora,
+  type EntradaResponsable,
   type Hora,
   type NaveId,
 } from '../core/modelo';
@@ -35,6 +36,7 @@ export class NaveTabla {
   readonly hora = input<Hora>('06:00');
   readonly horas = input.required<Record<Hora, ConteoHora>>();
   readonly responsable = input('');
+  readonly historial = input<EntradaResponsable[]>([]);
   readonly bloqueada = input(false);
   readonly cambio = output<CambioConteo>();
   readonly fijarResponsable = output<string>();

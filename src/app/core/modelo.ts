@@ -75,9 +75,20 @@ export interface ConteoHora {
   deformados: number | null;
 }
 
+export type AccionResponsable = 'registro' | 'desbloqueo' | 'edicion';
+
+/** Quién tocó una hora, en orden. No se borra al responsable original. */
+export interface EntradaResponsable {
+  nombre: string;
+  accion: AccionResponsable;
+  /** ISO, o vacío si el dato es anterior a este historial. */
+  en: string;
+}
+
 export interface CamaraCelda {
   cantidad: number | null;
   responsable: string;
+  historial: EntradaResponsable[];
   /** Huevos sumados o restados en esta nave y hora para cuadrar el recuento. */
   ajuste: number | null;
 }
@@ -85,6 +96,7 @@ export interface CamaraCelda {
 export interface CamaraHora {
   naves: Record<NaveId, CamaraCelda>;
   responsableCamara: string;
+  historial: EntradaResponsable[];
   /** Huevos contados físicamente en la cámara al cerrar esa hora. */
   recuentoReal: number | null;
 }
@@ -167,6 +179,71 @@ export function anotarResponsable(actual: string, nombre: string): string {
   return siguiente.slice(0, 80);
 }
 
+const ACCIONES_RESPONSABLE = new Set<AccionResponsable>(['registro', 'desbloqueo', 'edicion']);
+
+/** Reconstruye el historial de un texto antiguo `Joel / María`. */
+export function historialDesdeTexto(texto: string): EntradaResponsable[] {
+  return texto
+    .split('/')
+    .map((parte) => parte.trim().slice(0, 40))
+    .filter(Boolean)
+    .map((nombre, indice) => ({
+      nombre,
+      accion: (indice === 0 ? 'registro' : 'desbloqueo') as AccionResponsable,
+      en: '',
+    }));
+}
+
+/** Añade una entrada. Si la última es la misma persona y la misma acción, no duplica. */
+export function anadirHistorial(
+  historial: readonly EntradaResponsable[],
+  nombre: string,
+  accion: AccionResponsable,
+  en = new Date().toISOString(),
+): EntradaResponsable[] {
+  const limpio = nombre.trim().slice(0, 40);
+  if (!limpio) return [...historial];
+  const ultimo = historial.at(-1);
+  if (ultimo && ultimo.nombre === limpio && ultimo.accion === accion) return [...historial];
+  return [...historial, { nombre: limpio, accion, en: en.slice(0, 40) }].slice(-30);
+}
+
+/** Nombres en el orden del historial, sin repetir el mismo nombre seguido. */
+export function textoResponsables(historial: readonly EntradaResponsable[], respaldo = ''): string {
+  const base = historial.length ? historial : historialDesdeTexto(respaldo);
+  const partes: string[] = [];
+  for (const entrada of base) {
+    if (partes.at(-1) !== entrada.nombre) partes.push(entrada.nombre);
+  }
+  return partes.join(' / ');
+}
+
+/**
+ * Acumula en el historial. Un registro no pisa a quien ya estaba.
+ * Si no había nadie, la primera entrada es siempre un registro.
+ */
+export function registrarResponsable(
+  historial: readonly EntradaResponsable[],
+  respaldo: string,
+  nombre: string,
+  accion: AccionResponsable,
+  en?: string,
+): { historial: EntradaResponsable[]; responsable: string } | null {
+  const base = historial.length ? [...historial] : historialDesdeTexto(respaldo);
+  if (accion === 'registro' && base.length) return null;
+  const tipo: AccionResponsable = base.length ? accion : 'registro';
+  const siguiente = anadirHistorial(base, nombre, tipo, en);
+  if (siguiente.length === base.length) return null;
+  return { historial: siguiente, responsable: textoResponsables(siguiente).slice(0, 80) };
+}
+
+export function horaCorta(iso: string): string {
+  if (!iso) return '';
+  const fecha = new Date(iso);
+  if (Number.isNaN(fecha.getTime())) return '';
+  return `${String(fecha.getHours()).padStart(2, '0')}:${String(fecha.getMinutes()).padStart(2, '0')}`;
+}
+
 export function fechaLarga(iso: string): string {
   const partes = iso.split('-').map((parte) => Number(parte));
   const anio = partes[0] || 1970;
@@ -240,8 +317,9 @@ export function diaVacio(fecha: string): DiaProduccion {
     camara: {
       horas: mapaHoras(() => ({
         responsableCamara: '',
+        historial: [],
         recuentoReal: null,
-        naves: mapaNaves(() => ({ cantidad: null, responsable: '', ajuste: null })),
+        naves: mapaNaves(() => ({ cantidad: null, responsable: '', historial: [], ajuste: null })),
       })),
     },
   };
@@ -318,6 +396,29 @@ function normalizarConteo(raw: unknown): ConteoHora {
   return calcularConteo(conteo);
 }
 
+function leerHistorial(raw: unknown, respaldo: string): EntradaResponsable[] {
+  if (Array.isArray(raw)) {
+    const entradas = raw
+      .map((item) => normalizarEntrada(item))
+      .filter((entrada): entrada is EntradaResponsable => entrada != null);
+    if (entradas.length) return entradas.slice(0, 30);
+  }
+  return historialDesdeTexto(respaldo);
+}
+
+function normalizarEntrada(raw: unknown): EntradaResponsable | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const data = raw as Record<string, unknown>;
+  const nombre = textoCorto(data['nombre'], 40).trim();
+  if (!nombre) return null;
+  const accion = data['accion'];
+  const tipo: AccionResponsable =
+    typeof accion === 'string' && ACCIONES_RESPONSABLE.has(accion as AccionResponsable)
+      ? (accion as AccionResponsable)
+      : 'registro';
+  return { nombre, accion: tipo, en: textoCorto(data['en'], 40) };
+}
+
 export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
   const dia = diaVacio(fecha);
   if (!raw || typeof raw !== 'object') return dia;
@@ -358,6 +459,10 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
         if (!fila || typeof fila !== 'object') continue;
         const filaData = fila as Record<string, unknown>;
         dia.camara.horas[hora].responsableCamara = textoCorto(filaData['responsableCamara'], 80);
+        dia.camara.horas[hora].historial = leerHistorial(
+          filaData['historial'],
+          dia.camara.horas[hora].responsableCamara,
+        );
         dia.camara.horas[hora].recuentoReal = enteroONull(filaData['recuentoReal']);
         const celdasRaw = filaData['naves'];
         if (!celdasRaw || typeof celdasRaw !== 'object') continue;
@@ -366,9 +471,11 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
           const celda = celdas[id];
           if (!celda || typeof celda !== 'object') continue;
           const celdaData = celda as Record<string, unknown>;
+          const responsable = textoCorto(celdaData['responsable'], 80);
           dia.camara.horas[hora].naves[id] = {
             cantidad: enteroONull(celdaData['cantidad']),
-            responsable: textoCorto(celdaData['responsable'], 80),
+            responsable,
+            historial: leerHistorial(celdaData['historial'], responsable),
             ajuste: enteroONull(celdaData['ajuste'], true),
           };
         }

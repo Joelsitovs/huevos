@@ -17,7 +17,7 @@ import { mensajeError } from './mensaje-error';
 import {
   NAVE_IDS,
   actualizadoDe,
-  anotarResponsable,
+  registrarResponsable,
   calcularConteo,
   diaVacio,
   esHora,
@@ -301,27 +301,26 @@ export class ProduccionService {
 
   /** Fija el responsable de esa nave y hora. Si ya hay uno, no se cambia. */
   actualizarResponsableNave(naveId: NaveId, hora: Hora, responsable: string): void {
-    const texto = responsable.trim().slice(0, 40);
-    if (!texto) return;
     this.editarDia((dia) => {
       const actual = dia.camara.horas[hora].naves[naveId];
-      if (actual.responsable.trim()) return dia;
-      return this.conCelda(dia, hora, naveId, { ...actual, responsable: texto });
+      const anotado = registrarResponsable(actual.historial, actual.responsable, responsable, 'registro');
+      if (!anotado) return dia;
+      return this.conCelda(dia, hora, naveId, { ...actual, ...anotado });
     });
   }
 
   /** Fija el responsable de cámara de esa hora. Si ya hay uno, no se cambia. */
   actualizarResponsableCamara(hora: Hora, responsable: string): void {
-    const texto = responsable.trim().slice(0, 40);
-    if (!texto) return;
     this.editarDia((dia) => {
-      if (dia.camara.horas[hora].responsableCamara.trim()) return dia;
+      const fila = dia.camara.horas[hora];
+      const anotado = registrarResponsable(fila.historial, fila.responsableCamara, responsable, 'registro');
+      if (!anotado) return dia;
       return {
         ...dia,
         camara: {
           horas: {
             ...dia.camara.horas,
-            [hora]: { ...dia.camara.horas[hora], responsableCamara: texto },
+            [hora]: { ...fila, responsableCamara: anotado.responsable, historial: anotado.historial },
           },
         },
       };
@@ -332,9 +331,9 @@ export class ProduccionService {
   anotarDesbloqueoNave(naveId: NaveId, hora: Hora, nombre: string): void {
     this.editarDia((dia) => {
       const actual = dia.camara.horas[hora].naves[naveId];
-      const responsable = anotarResponsable(actual.responsable, nombre);
-      if (responsable === actual.responsable) return dia;
-      return this.conCelda(dia, hora, naveId, { ...actual, responsable });
+      const anotado = registrarResponsable(actual.historial, actual.responsable, nombre, 'desbloqueo');
+      if (!anotado) return dia;
+      return this.conCelda(dia, hora, naveId, { ...actual, ...anotado });
     });
   }
 
@@ -342,20 +341,27 @@ export class ProduccionService {
   anotarDesbloqueoCamara(hora: Hora, nombre: string): void {
     this.editarDia((dia) => {
       const fila = dia.camara.horas[hora];
-      const responsableCamara = anotarResponsable(fila.responsableCamara, nombre);
+      const camara = registrarResponsable(fila.historial, fila.responsableCamara, nombre, 'desbloqueo');
       const naves = { ...fila.naves };
+      let cambio = camara != null;
       for (const id of NAVE_IDS) {
-        naves[id] = { ...naves[id], responsable: anotarResponsable(naves[id].responsable, nombre) };
+        const anotado = registrarResponsable(naves[id].historial, naves[id].responsable, nombre, 'desbloqueo');
+        if (!anotado) continue;
+        cambio = true;
+        naves[id] = { ...naves[id], ...anotado };
       }
-      if (responsableCamara === fila.responsableCamara && NAVE_IDS.every((id) => naves[id].responsable === fila.naves[id].responsable)) {
-        return dia;
-      }
+      if (!cambio) return dia;
       return {
         ...dia,
         camara: {
           horas: {
             ...dia.camara.horas,
-            [hora]: { ...fila, responsableCamara, naves },
+            [hora]: {
+              ...fila,
+              responsableCamara: camara?.responsable ?? fila.responsableCamara,
+              historial: camara?.historial ?? fila.historial,
+              naves,
+            },
           },
         },
       };

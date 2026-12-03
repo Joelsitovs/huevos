@@ -14,7 +14,11 @@ describe('csv de la planilla', () => {
     };
     dia.naves.nave1.horas['19:00'] = { ...conteoVacio(), anadidos: 10 };
     dia.camara.horas['06:00'].naves.nave1.responsable = 'Ana';
-    dia.camara.horas['07:00'].naves.nave1.responsable = 'Joel / María';
+    dia.camara.horas['07:00'].naves.nave1.responsable = 'Joel';
+    dia.camara.horas['07:00'].naves.nave1.historial = [
+      { nombre: 'Joel', accion: 'registro', en: '2026-12-02T07:12:00.000Z' },
+      { nombre: 'María', accion: 'desbloqueo', en: '2026-12-02T09:05:00.000Z' },
+    ];
     dia.naves.nave2.horas['06:00'] = { ...conteoVacio(), anadidos: 50 };
 
     const nave1 = navesPorDefecto()[0];

@@ -1,9 +1,33 @@
-@if (valor().trim()) {
-  <p class="responsable-fijo">
-    <svg lucideLock [size]="15" [strokeWidth]="2" aria-hidden="true"></svg>
-    <span class="responsable-nombre">{{ valor() }}</span>
-    <span class="sr-only">Bloqueado</span>
-  </p>
+@if (primera(); as primera) {
+  <div class="responsable-bloque">
+    <p class="responsable-fijo">
+      <svg lucideLock [size]="15" [strokeWidth]="2" aria-hidden="true"></svg>
+      <span class="responsable-nombre">{{ primera.nombre }}</span>
+      @if (horaCorta(primera.en); as hora) {
+        <span class="responsable-hora">{{ hora }}</span>
+      }
+      <span class="sr-only">Bloqueado</span>
+    </p>
+    @if (textoExtras()) {
+      <details class="historial">
+        <summary>
+          <svg lucideHistory [size]="14" [strokeWidth]="2" aria-hidden="true"></svg>
+          {{ primera.nombre }} ({{ textoExtras() }})
+        </summary>
+        <ol>
+          @for (entrada of entradas(); track $index) {
+            <li>
+              <span>{{ $index + 1 }}. {{ entrada.nombre }}</span>
+              @if (horaCorta(entrada.en); as hora) {
+                <span>{{ hora }}</span>
+              }
+              <span>({{ etiquetaAccion(entrada.accion) }})</span>
+            </li>
+          }
+        </ol>
+      </details>
+    }
+  </div>
 } @else if (!bloqueada()) {
   <form class="responsable-form" (submit)="confirmar($event)">
     <label>
