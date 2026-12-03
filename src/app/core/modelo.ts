@@ -90,6 +90,8 @@ export interface CamaraCelda {
   cantidad: number | null;
   responsable: string;
   historial: EntradaResponsable[];
+  /** Huevos buenos que ya se revisaron y se dieron por buenos. */
+  anomaliaOk: number | null;
   /** Huevos sumados o restados en esta nave y hora para cuadrar el recuento. */
   ajuste: number | null;
 }
@@ -320,7 +322,13 @@ export function diaVacio(fecha: string): DiaProduccion {
         responsableCamara: '',
         historial: [],
         recuentoReal: null,
-        naves: mapaNaves(() => ({ cantidad: null, responsable: '', historial: [], ajuste: null })),
+        naves: mapaNaves(() => ({
+          cantidad: null,
+          responsable: '',
+          historial: [],
+          anomaliaOk: null,
+          ajuste: null,
+        })),
       })),
     },
   };
@@ -477,6 +485,7 @@ export function normalizarDia(fecha: string, raw: unknown): DiaProduccion {
             cantidad: enteroONull(celdaData['cantidad']),
             responsable,
             historial: leerHistorial(celdaData['historial'], responsable),
+            anomaliaOk: enteroONull(celdaData['anomaliaOk']),
             ajuste: enteroONull(celdaData['ajuste'], true),
           };
         }

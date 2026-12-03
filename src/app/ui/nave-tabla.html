@@ -47,6 +47,13 @@
         }
       }
     </div>
+    @if (anomalia(); as aviso) {
+      <aside class="alerta-nave" role="status">
+        <svg lucideTriangleAlert [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+        <p>{{ textoAnomalia(aviso) }}</p>
+        <button type="button" (click)="confirmar.emit(aviso.buenos)">Es correcto</button>
+      </aside>
+    }
     <app-responsable
       [valor]="responsable()"
       [historial]="historial()"

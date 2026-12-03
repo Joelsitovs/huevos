@@ -388,6 +388,20 @@ button:active {
   white-space: nowrap;
 }
 
+.punto-alerta {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.15rem;
+  border-radius: 50%;
+  background: #c2410c;
+  vertical-align: 0.05rem;
+}
+
+.secciones button.activa .punto-alerta {
+  background: #fdba74;
+}
+
 .secciones button.activa,
 .secciones button.activa:hover {
   background: var(--granja);
@@ -853,7 +867,8 @@ table.planilla {
   color: var(--granja-oscura);
 }
 
-.horas-grid button.con-datos:not(.activa)::after {
+.horas-grid button.con-datos:not(.activa)::after,
+.horas-grid button.con-alerta::after {
   content: '';
   position: absolute;
   bottom: 5px;
@@ -863,6 +878,15 @@ table.planilla {
   margin-left: -2.5px;
   border-radius: 50%;
   background: var(--granja);
+}
+
+.horas-grid button.con-alerta::after,
+.horas-grid button.activa.con-alerta::after {
+  background: #c2410c;
+}
+
+.horas-grid button.activa.con-alerta::after {
+  background: #fdba74;
 }
 
 .horas-grid button.activa,
@@ -1039,6 +1063,106 @@ app-responsable {
   gap: 0.35rem;
   color: var(--suave);
   font-size: 0.78rem;
+}
+
+.alerta-nave {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 14px;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.alerta-nave svg {
+  margin-top: 0.1rem;
+}
+
+.alerta-nave p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.alerta-nave button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 40px;
+  border-radius: 999px;
+  background: white;
+  color: #9a3412;
+}
+
+.aviso-anomalias {
+  margin: 0 0 0.7rem;
+  border-radius: 14px;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.aviso-anomalias summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.95rem;
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none;
+}
+
+.aviso-anomalias summary::-webkit-details-marker {
+  display: none;
+}
+
+.aviso-anomalias summary svg:last-child {
+  margin-left: auto;
+  transition: transform 0.15s ease;
+}
+
+.aviso-anomalias[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+.aviso-hora {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0.4rem;
+  align-items: start;
+  padding: 0.45rem 0.8rem 0.55rem;
+  border-top: 1px solid #fed7aa;
+}
+
+.aviso-hora-etiqueta {
+  padding-top: 0.45rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.aviso-naves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.aviso-naves button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 40px;
+  padding: 0.28rem 0.7rem;
+  border-radius: 12px;
+  background: white;
+  color: #9a3412;
+  font-size: 0.82rem;
+  line-height: 1.15;
+}
+
+.aviso-naves small {
+  color: #c2410c;
+  font-weight: 650;
 }
 
 .hora-bloqueo {

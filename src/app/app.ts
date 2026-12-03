@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { agruparPorHora, anomaliasDelDia } from './core/anomalias';
 import { resumenDia } from './core/calculos';
 import { construirCsvNave, nombreCsvNave } from './core/csv';
 import {
@@ -26,12 +27,14 @@ import {
 import { ProduccionService } from './core/produccion.service';
 import {
   LucideCamera,
+  LucideChevronDown,
   LucideChevronLeft,
   LucideChevronRight,
   LucideDownload,
   LucideLock,
   LucideLockOpen,
   LucidePrinter,
+  LucideTriangleAlert,
   LucideWrench,
 } from '@lucide/angular';
 import { CalculadoraFlotante } from './ui/calculadora';
@@ -52,12 +55,14 @@ type Vista = NaveId | 'camara' | 'resumen';
     ComoSeCalcula,
     CalculadoraFlotante,
     TemporizadorGadget,
+    LucideChevronDown,
     LucideChevronLeft,
     LucideChevronRight,
     LucideLock,
     LucideLockOpen,
     LucideDownload,
     LucidePrinter,
+    LucideTriangleAlert,
     LucideWrench,
     LucideCamera,
   ],
@@ -72,6 +77,12 @@ export class App {
   protected readonly hora = signal<Hora>(horaSugerida());
   protected readonly fechaTexto = computed(() => fechaLarga(this.svc.fecha()));
   protected readonly horasConDatos = computed(() => horasMarcadas(this.vista(), this.svc.dia()));
+  protected readonly avisos = computed(() =>
+    anomaliasDelDia(this.svc.dia(), this.svc.naves()).filter((aviso) => !aviso.confirmada),
+  );
+  protected readonly gruposAviso = computed(() => agruparPorHora(this.avisos()));
+  protected readonly horasAlerta = computed(() => new Set(this.avisos().map((aviso) => aviso.hora)));
+  protected readonly navesAlerta = computed(() => new Set(this.avisos().map((aviso) => aviso.id)));
   protected readonly resumen = computed(() => resumenDia(this.svc.dia()));
   protected readonly pidiendoClave = signal<string | null>(null);
   protected readonly nombreDesbloqueo = signal('');
@@ -112,6 +123,19 @@ export class App {
     const nombre = input.value;
     this.svc.renombrarNave(id, nombre);
     input.value = this.svc.naves().find((nave) => nave.id === id)?.nombre ?? '';
+  }
+
+  protected redondeo(valor: number): number {
+    return Math.round(valor);
+  }
+
+  protected avisoDe(id: NaveId) {
+    return this.avisos().find((aviso) => aviso.id === id && aviso.hora === this.hora()) ?? null;
+  }
+
+  protected irAnomalia(id: NaveId, hora: Hora): void {
+    this.vista.set(id);
+    this.hora.set(hora);
   }
 
   protected naveAbierta(): NaveId | null {

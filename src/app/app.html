@@ -154,6 +154,8 @@
             [attr.aria-selected]="hora() === opcion"
             [class.activa]="hora() === opcion"
             [class.con-datos]="horasConDatos().has(opcion)"
+            [class.con-alerta]="horasAlerta().has(opcion)"
+            [attr.title]="horasAlerta().has(opcion) ? 'Posible anomalía' : null"
             (click)="hora.set(opcion)"
           >
             {{ opcion.slice(0, 2) }}
@@ -175,6 +177,9 @@
           [attr.title]="nave.nombre"
           (click)="vista.set(nave.id)"
         >
+          @if (navesAlerta().has(nave.id)) {
+            <i class="punto-alerta" aria-label="Posible anomalía"></i>
+          }
           {{ nave.nombre }}
         </button>
       }
@@ -242,6 +247,31 @@
     </div>
   }
 
+  @if ((vista() === 'camara' || vista() === 'resumen') && avisos().length) {
+    <details class="aviso-anomalias">
+      <summary>
+        <svg lucideTriangleAlert [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+        <span>{{ avisos().length === 1 ? '1 aviso por revisar' : avisos().length + ' avisos por revisar' }}</span>
+        <svg lucideChevronDown [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+      </summary>
+      <div class="aviso-horas">
+        @for (grupo of gruposAviso(); track grupo.hora) {
+          <div class="aviso-hora">
+            <span class="aviso-hora-etiqueta">{{ grupo.hora }}</span>
+            <div class="aviso-naves">
+              @for (aviso of grupo.avisos; track aviso.id) {
+                <button type="button" (click)="irAnomalia(aviso.id, aviso.hora)">
+                  {{ aviso.nombre }}: {{ aviso.buenos }}
+                  <small>grupo ~{{ redondeo(aviso.mediana) }}</small>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </details>
+  }
+
   <main id="planilla">
     @for (nave of svc.naves(); track nave.id) {
       <section class="vista" [class.activa]="vista() === nave.id">
@@ -255,7 +285,9 @@
           [responsable]="svc.dia().camara.horas[hora()].naves[nave.id].responsable"
           [historial]="svc.dia().camara.horas[hora()].naves[nave.id].historial"
           [bloqueada]="horaPasada() && claveDesbloqueo() !== claveVista()"
+          [anomalia]="avisoDe(nave.id)"
           (cambio)="svc.actualizarConteo(nave.id, $event.hora, $event.campo, $event.valor)"
+          (confirmar)="svc.confirmarAnomalia(nave.id, hora(), $event)"
           (fijarResponsable)="svc.actualizarResponsableNave(nave.id, hora(), $event)"
         />
       </section>

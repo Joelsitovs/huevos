@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
+import { textoAnomalia, type Anomalia } from '../core/anomalias';
 import { estadoCuadre, sumarHoras, vistaNave, type SumasConteo } from '../core/calculos';
 import { formatoNumero, formatoPorcentaje, textoDescuadre } from '../core/formato';
+import { LucideTriangleAlert } from '@lucide/angular';
 import {
   CAMPOS_CONTEO,
   HORA_FIN,
@@ -24,7 +26,7 @@ export interface CambioConteo {
 
 @Component({
   selector: 'app-nave-tabla',
-  imports: [ValorInput, ResponsableCampo],
+  imports: [ValorInput, ResponsableCampo, LucideTriangleAlert],
   templateUrl: './nave-tabla.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -38,8 +40,10 @@ export class NaveTabla {
   readonly responsable = input('');
   readonly historial = input<EntradaResponsable[]>([]);
   readonly bloqueada = input(false);
+  readonly anomalia = input<Anomalia | null>(null);
   readonly cambio = output<CambioConteo>();
   readonly fijarResponsable = output<string>();
+  readonly confirmar = output<number>();
 
   protected readonly campos = CAMPOS_CONTEO;
   protected readonly horaFin = HORA_FIN;
@@ -48,6 +52,7 @@ export class NaveTabla {
   protected readonly textoDescuadre = textoDescuadre;
   protected readonly estadoCuadre = estadoCuadre;
   protected readonly bajar = bajarEnTabla;
+  protected readonly textoAnomalia = textoAnomalia;
   protected readonly alcance = signal<'hora' | 'dia'>('hora');
   protected readonly vista = computed(() => vistaNave(this.horas(), this.horaCierre()));
   protected readonly hastaSeleccion = computed(() => sumarHoras(this.horas(), this.hora()));
