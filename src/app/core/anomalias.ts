@@ -1,9 +1,9 @@
 import { calcularConteo, HORAS, NAVE_IDS, type DiaProduccion, type Hora, type NaveId } from './modelo';
 
 /** Por debajo de esto, 5 frente a 8 no es un aviso. */
-export const MIN_DIFERENCIA_ANOMALIA = 25;
-/** Desvío mínimo frente a la mediana de las otras naves. */
-export const UMBRAL_ANOMALIA = 0.25;
+export const MIN_DIFERENCIA_ANOMALIA = 30;
+/** Desvío mínimo frente a la mediana de todas las naves de esa hora. */
+export const UMBRAL_ANOMALIA = 0.3;
 /** Hace falta este mínimo de naves con huevos para comparar. */
 export const MIN_NAVES_ANOMALIA = 3;
 
@@ -39,7 +39,16 @@ export function esAnomalia(valor: number, referencia: number): boolean {
 
 export function textoAnomalia(aviso: Anomalia): string {
   const otras = aviso.otras.map((nave) => `${nave.nombre}: ${nave.buenos}`).join(', ');
-  return `Posible anomalía a las ${aviso.hora}: ${aviso.buenos} huevos frente a ~${Math.round(aviso.mediana)} en las otras naves (${otras}). Revisa si es correcto.`;
+  return `Posible anomalía a las ${aviso.hora}: ${aviso.buenos} huevos frente a ~${Math.round(aviso.mediana)} del grupo (${otras}). Revisa si es correcto.`;
+}
+
+export function agruparPorHora(avisos: readonly Anomalia[]): Array<{ hora: Hora; avisos: Anomalia[] }> {
+  return HORAS.flatMap((hora) => {
+    const delHora = avisos
+      .filter((aviso) => aviso.hora === hora)
+      .sort((a, b) => NAVE_IDS.indexOf(a.id) - NAVE_IDS.indexOf(b.id));
+    return delHora.length ? [{ hora, avisos: delHora }] : [];
+  });
 }
 
 export function anomaliasDelDia(
@@ -63,19 +72,26 @@ function anomaliasEnHora(
   }
   if (presentes.length < MIN_NAVES_ANOMALIA) return [];
 
-  const avisos: Anomalia[] = [];
-  for (const nave of presentes) {
-    const otras = presentes.filter((item) => item.id !== nave.id);
-    const referencia = mediana(otras.map((item) => item.buenos));
-    if (!esAnomalia(nave.buenos, referencia)) continue;
+  const referencia = mediana(presentes.map((nave) => nave.buenos));
+  const candidatas = presentes.filter((nave) => esAnomalia(nave.buenos, referencia));
+  const mayoria = candidatas.length * 2 > presentes.length;
+  const elegidas = mayoria
+    ? candidatas
+        .sort(
+          (a, b) =>
+            Math.abs(b.buenos - referencia) / referencia - Math.abs(a.buenos - referencia) / referencia,
+        )
+        .slice(0, 1)
+    : candidatas;
+
+  return elegidas.map((nave) => {
     const guardado = dia.camara.horas[hora].naves[nave.id].anomaliaOk;
-    avisos.push({
+    return {
       ...nave,
       hora,
       mediana: referencia,
-      otras,
+      otras: presentes.filter((item) => item.id !== nave.id),
       confirmada: guardado === nave.buenos,
-    });
-  }
-  return avisos;
+    };
+  });
 }

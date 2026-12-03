@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { anomaliasDelDia } from './core/anomalias';
+import { agruparPorHora, anomaliasDelDia } from './core/anomalias';
 import { resumenDia } from './core/calculos';
 import { construirCsvNave, nombreCsvNave } from './core/csv';
 import {
@@ -27,6 +27,7 @@ import {
 import { ProduccionService } from './core/produccion.service';
 import {
   LucideCamera,
+  LucideChevronDown,
   LucideChevronLeft,
   LucideChevronRight,
   LucideDownload,
@@ -54,6 +55,7 @@ type Vista = NaveId | 'camara' | 'resumen';
     ComoSeCalcula,
     CalculadoraFlotante,
     TemporizadorGadget,
+    LucideChevronDown,
     LucideChevronLeft,
     LucideChevronRight,
     LucideLock,
@@ -78,6 +80,7 @@ export class App {
   protected readonly avisos = computed(() =>
     anomaliasDelDia(this.svc.dia(), this.svc.naves()).filter((aviso) => !aviso.confirmada),
   );
+  protected readonly gruposAviso = computed(() => agruparPorHora(this.avisos()));
   protected readonly horasAlerta = computed(() => new Set(this.avisos().map((aviso) => aviso.hora)));
   protected readonly navesAlerta = computed(() => new Set(this.avisos().map((aviso) => aviso.id)));
   protected readonly resumen = computed(() => resumenDia(this.svc.dia()));
@@ -120,6 +123,10 @@ export class App {
     const nombre = input.value;
     this.svc.renombrarNave(id, nombre);
     input.value = this.svc.naves().find((nave) => nave.id === id)?.nombre ?? '';
+  }
+
+  protected redondeo(valor: number): number {
+    return Math.round(valor);
   }
 
   protected avisoDe(id: NaveId) {

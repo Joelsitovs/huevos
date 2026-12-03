@@ -1,5 +1,5 @@
-import { anomaliasDelDia, esAnomalia, textoAnomalia } from './anomalias';
-import { conteoVacio, diaVacio, type NaveId } from './modelo';
+import { agruparPorHora, anomaliasDelDia, esAnomalia, textoAnomalia } from './anomalias';
+import { conteoVacio, diaVacio, type Hora, type NaveId } from './modelo';
 
 const NOMBRES = [
   { id: 'nave1' as NaveId, nombre: 'Nave 1' },
@@ -8,7 +8,7 @@ const NOMBRES = [
   { id: 'nave5' as NaveId, nombre: 'Nave 5' },
 ];
 
-function diaCon(hora: '09:00' | '14:00' | '06:00', valores: Partial<Record<NaveId, number>>) {
+function diaCon(hora: Hora, valores: Partial<Record<NaveId, number>>) {
   const dia = diaVacio('2026-12-03');
   for (const [id, buenos] of Object.entries(valores) as Array<[NaveId, number]>) {
     dia.naves[id].horas[hora] = { ...conteoVacio(), anadidos: buenos };
@@ -17,17 +17,30 @@ function diaCon(hora: '09:00' | '14:00' | '06:00', valores: Partial<Record<NaveI
 }
 
 describe('anomalías entre naves', () => {
-  it('marca la nave 3 a las 09:00 con 92 frente al resto', () => {
+  it('no marca tres naves cuando el 09:00 va de 92 a 136', () => {
     const dia = diaCon('09:00', { nave1: 98, nave2: 124, nave3: 92, nave5: 136 });
-    const avisos = anomaliasDelDia(dia, NOMBRES).filter((aviso) => aviso.id === 'nave3');
+    expect(anomaliasDelDia(dia, NOMBRES)).toEqual([]);
+  });
 
+  it('marca solo la nave que se sale del grupo', () => {
+    const dia = diaCon('08:00', { nave1: 216, nave2: 192, nave3: 198, nave5: 123 });
+    const avisos = anomaliasDelDia(dia, NOMBRES);
+
+    expect(avisos.map((aviso) => aviso.id)).toEqual(['nave5']);
+    expect(avisos[0]?.buenos).toBe(123);
+    expect(avisos[0]?.mediana).toBe(195);
+    expect(textoAnomalia(avisos[0]!)).toContain('123 huevos');
+    expect(textoAnomalia(avisos[0]!)).toContain('frente a ~195');
+
+    const rara = diaCon('10:00', { nave1: 160, nave2: 189, nave3: 92, nave5: 216 });
+    expect(anomaliasDelDia(rara, NOMBRES).map((aviso) => aviso.id)).toEqual(['nave3']);
+  });
+
+  it('si casi todas se desvían, se queda con la más extrema', () => {
+    const dia = diaCon('13:00', { nave1: 50, nave2: 55, nave3: 200, nave5: 210 });
+    const avisos = anomaliasDelDia(dia, NOMBRES);
     expect(avisos).toHaveLength(1);
-    expect(avisos[0]?.buenos).toBe(92);
-    expect(avisos[0]?.mediana).toBe(124);
-    expect(avisos[0]?.confirmada).toBe(false);
-    expect(textoAnomalia(avisos[0]!)).toContain('92 huevos');
-    expect(textoAnomalia(avisos[0]!)).toContain('Nave 1: 98');
-    expect(textoAnomalia(avisos[0]!)).toContain('Nave 5: 136');
+    expect(avisos[0]?.id).toBe('nave5');
   });
 
   it('no avisa cuando las naves van parejas', () => {
@@ -47,15 +60,37 @@ describe('anomalías entre naves', () => {
   });
 
   it('deja de avisar al confirmar y vuelve si cambia el número', () => {
-    const dia = diaCon('09:00', { nave1: 98, nave2: 124, nave3: 92, nave5: 136 });
-    dia.camara.horas['09:00'].naves.nave3.anomaliaOk = 92;
+    const dia = diaCon('08:00', { nave1: 216, nave2: 192, nave3: 198, nave5: 123 });
+    dia.camara.horas['08:00'].naves.nave5.anomaliaOk = 123;
 
-    const confirmada = anomaliasDelDia(dia, NOMBRES).find((aviso) => aviso.id === 'nave3');
-    expect(confirmada?.confirmada).toBe(true);
+    expect(anomaliasDelDia(dia, NOMBRES).find((aviso) => aviso.id === 'nave5')?.confirmada).toBe(true);
 
-    dia.naves.nave3.horas['09:00'] = { ...conteoVacio(), anadidos: 80 };
-    const otraVez = anomaliasDelDia(dia, NOMBRES).find((aviso) => aviso.id === 'nave3');
+    dia.naves.nave5.horas['08:00'] = { ...conteoVacio(), anadidos: 80 };
+    const otraVez = anomaliasDelDia(dia, NOMBRES).find((aviso) => aviso.id === 'nave5');
     expect(otraVez?.confirmada).toBe(false);
     expect(otraVez?.buenos).toBe(80);
   });
+
+  it('agrupa los avisos por hora y ordena las naves', () => {
+    const grupos = agruparPorHora([
+      aviso('nave5', '09:00', 136),
+      aviso('nave3', '09:00', 92),
+      aviso('nave3', '10:00', 92),
+    ]);
+
+    expect(grupos.map((grupo) => grupo.hora)).toEqual(['09:00', '10:00']);
+    expect(grupos[0]?.avisos.map((item) => item.id)).toEqual(['nave3', 'nave5']);
+  });
 });
+
+function aviso(id: NaveId, hora: Hora, buenos: number) {
+  return {
+    id,
+    nombre: NOMBRES.find((nave) => nave.id === id)?.nombre ?? id,
+    hora,
+    buenos,
+    mediana: 100,
+    otras: [],
+    confirmada: false,
+  };
+}

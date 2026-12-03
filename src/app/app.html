@@ -248,19 +248,28 @@
   }
 
   @if ((vista() === 'camara' || vista() === 'resumen') && avisos().length) {
-    <aside class="aviso-anomalias" aria-label="Anomalías sin confirmar">
-      <svg lucideTriangleAlert [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
-      <div>
-        <p>Hay datos que no cuadran con el resto de naves.</p>
-        <div class="aviso-saltos">
-          @for (aviso of avisos(); track aviso.id + aviso.hora) {
-            <button type="button" (click)="irAnomalia(aviso.id, aviso.hora)">
-              {{ aviso.nombre }} · {{ aviso.hora }}
-            </button>
-          }
-        </div>
+    <details class="aviso-anomalias">
+      <summary>
+        <svg lucideTriangleAlert [size]="20" [strokeWidth]="2" aria-hidden="true"></svg>
+        <span>{{ avisos().length === 1 ? '1 aviso por revisar' : avisos().length + ' avisos por revisar' }}</span>
+        <svg lucideChevronDown [size]="18" [strokeWidth]="2" aria-hidden="true"></svg>
+      </summary>
+      <div class="aviso-horas">
+        @for (grupo of gruposAviso(); track grupo.hora) {
+          <div class="aviso-hora">
+            <span class="aviso-hora-etiqueta">{{ grupo.hora }}</span>
+            <div class="aviso-naves">
+              @for (aviso of grupo.avisos; track aviso.id) {
+                <button type="button" (click)="irAnomalia(aviso.id, aviso.hora)">
+                  {{ aviso.nombre }}: {{ aviso.buenos }}
+                  <small>grupo ~{{ redondeo(aviso.mediana) }}</small>
+                </button>
+              }
+            </div>
+          </div>
+        }
       </div>
-    </aside>
+    </details>
   }
 
   <main id="planilla">
