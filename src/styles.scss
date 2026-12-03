@@ -1042,6 +1042,8 @@ app-responsable {
 }
 
 .hora-bloqueo {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -1053,6 +1055,7 @@ app-responsable {
   color: var(--suave);
   font-size: 0.92rem;
   font-weight: 650;
+  scroll-margin-top: calc(4.2rem + env(safe-area-inset-top));
 }
 
 .hora-bloqueo.abierta {
@@ -1078,10 +1081,11 @@ app-responsable {
 .velo {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 60;
   display: grid;
   place-items: end center;
   padding: 1rem;
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   background: rgb(31 26 20 / 35%);
 }
 
@@ -1734,11 +1738,15 @@ app-responsable {
 .timer-barra {
   position: fixed;
   z-index: 25;
-  left: max(0.75rem, env(safe-area-inset-left));
-  bottom: calc(0.85rem + env(safe-area-inset-bottom));
+}
+
+body.timer-activo .app {
+  padding-top: calc(4.35rem + env(safe-area-inset-top));
 }
 
 .timer-chip {
+  left: max(0.75rem, env(safe-area-inset-left));
+  bottom: calc(0.85rem + env(safe-area-inset-bottom));
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -1751,11 +1759,14 @@ app-responsable {
 }
 
 .timer-barra {
-  right: calc(4.75rem + env(safe-area-inset-right));
+  top: 0;
+  right: 0;
+  left: 0;
   overflow: hidden;
-  border-radius: 18px;
+  padding-top: env(safe-area-inset-top);
+  border-radius: 0 0 16px 16px;
   background: var(--tarjeta);
-  box-shadow: 0 10px 24px rgb(20 72 50 / 18%);
+  box-shadow: 0 8px 18px rgb(20 72 50 / 12%);
 }
 
 .timer-progreso {

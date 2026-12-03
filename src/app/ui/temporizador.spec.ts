@@ -23,6 +23,7 @@ describe('TemporizadorGadget', () => {
 
     expect(raiz.textContent).toContain('05:00');
     expect(raiz.querySelector('.timer-progreso')).not.toBeNull();
+    expect(document.body.classList.contains('timer-activo')).toBe(true);
 
     const cancelar = raiz.querySelector('[aria-label="Cancelar temporizador"]') as HTMLButtonElement;
     cancelar.click();
@@ -30,5 +31,6 @@ describe('TemporizadorGadget', () => {
 
     expect(raiz.querySelector('[aria-label="Activar temporizador de 5 minutos"]')).not.toBeNull();
     expect(raiz.textContent).not.toContain('05:00');
+    expect(document.body.classList.contains('timer-activo')).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { LucideBellRing, LucideRotateCcw, LucideTimer, LucideX } from '@lucide/angular';
 
 import { ProduccionService } from '../core/produccion.service';
@@ -17,6 +17,10 @@ export class TemporizadorGadget {
   private readonly avisado = signal('');
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => document.body.classList.remove('timer-activo'));
+    effect(() => {
+      document.body.classList.toggle('timer-activo', this.tempo.vista().fase !== 'reposo');
+    });
     effect(() => {
       const fase = this.tempo.vista().fase;
       if (fase !== 'aviso') {
