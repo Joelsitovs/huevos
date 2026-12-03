@@ -166,16 +166,36 @@ describe('cámara', () => {
     expect(cruce.desfaseFisico).toBe(false);
   });
 
-  it('arrastra el último recuento físico como stock que queda', () => {
+  it('suma el stock, lo producido y el ajuste aunque haya un recuento a media tarde', () => {
     const dia = diaDeCamara({ '06:00': { nave1: 100 } });
     dia.stockAyer = 6000;
     dia.camara.horas['08:00'].recuentoReal = 11000;
-    expect(stockQueQueda(dia)).toBe(11000);
+    expect(stockQueQueda(dia)).toBe(6100);
 
     const sinRecuento = diaDeCamara({ '06:00': { nave1: 2000 } });
     sinRecuento.stockAyer = 6000;
     sinRecuento.ajuste = 10;
     expect(stockQueQueda(sinRecuento)).toBe(8010);
+  });
+
+  it('arrastra 6480 del 30 de noviembre y 6418 del 1 de diciembre sin que un recuento de 5000 pise el cierre', () => {
+    const lunes = diaVacio('2026-11-30');
+    lunes.stockAyer = 0;
+    lunes.ajuste = 6480;
+    expect(stockQueQueda(lunes)).toBe(6480);
+
+    const martes = diaVacio('2026-12-01');
+    martes.stockAyer = stockQueQueda(lunes);
+    martes.naves.nave1.horas['14:00'] = { ...conteoVacio(), anadidos: 4000 };
+    martes.camara.horas['14:00'].recuentoReal = 5000;
+    martes.naves.nave1.horas['18:00'] = { ...conteoVacio(), anadidos: 2000 };
+    martes.ajuste = 418;
+
+    expect(stockQueQueda(martes)).toBe(12898);
+
+    const miercoles = diaVacio('2026-12-02');
+    miercoles.stockAyerManual = false;
+    expect(stockInicial(miercoles, martes)).toBe(12898);
   });
 
   it('al pasar de noviembre a diciembre copia el cierre de ayer si hoy no se editó a mano', () => {
